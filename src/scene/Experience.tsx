@@ -11,6 +11,7 @@ import { BED, BUILD, darkAt, paintAt, photoAt, START } from "./timing";
 import { loadSteel, steelMaps } from "./textures";
 import { DIM_COUNT, drawDimensions } from "./dimensions";
 import { cfg, COLORS } from "./bed-config";
+import { asset } from "@/lib/site";
 import { fallBackToStatic, onScroll, scroll, smooth } from "@/lib/scroll";
 
 /** Топлото бяло от последния кадър на H1 → студената светла стомана на секцията */
@@ -171,7 +172,7 @@ export default function Experience({ onReady }: { onReady?: () => void }) {
   const light = useMemo(() => window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 820, []);
   return (
     <>
-      <div ref={stage} className="stage stage-bg" />
+      <div ref={stage} className="stage stage-bg" style={{ "--room-l": `url("${asset("/media/h4/rabotilnica.webp")}")`, "--room-s": `url("${asset("/media/h4/rabotilnica-s.webp")}")` } as React.CSSProperties} />
       <div className="stage stage-canvas">
         <Canvas
           key={run}

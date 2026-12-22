@@ -4,11 +4,11 @@ import * as THREE from "three";
 import { DEFAULT_BED } from "./layouts";
 import { BED, WIPE } from "./timing";
 import { heatRgb } from "@/lib/heat";
+import { smooth } from "@/lib/scroll";
 import { joints } from "./Profiles";
 
 export type WeldHandle = { update: (u: number) => void };
 
-const GONE = (WIPE.bed[1] + WIPE.bed[2]) / 2;
 const FACE = 17, TOP = 15, JOINT = FACE + TOP;
 
 /** Ъгълът пред камерата: два шева между левия крак и двата предни профила, всеки по лицето и отгоре */
@@ -48,13 +48,13 @@ export function WeldBead({ ref }: { ref: Ref<WeldHandle> }) {
       update(u) {
         const im = mesh.current, l = light.current;
         if (!im || !l) return;
-        /* шевът е част от леглото: зад снимката изчезва заедно с цвета по метала */
-        const gone = u > GONE;
-        im.visible = u > a - 0.05 && !gone;
+        /* шевът е за показното легло: преди конфигуратора се заглажда заедно с цвета по метала */
+        const keep = 1 - smooth(WIPE.bed[1] - 0.05, WIPE.bed[1] + 0.12, u);
+        im.visible = u > a - 0.05 && keep > 0;
         const tip = ((u - a) / (b - a)) * pts.length;
         for (let i = 0; i < pts.length; i++) {
           const age = tip - i, on = age > 0, t = on ? Math.max(0, 1 - age / 26) : 0, face = i % JOINT < FACE;
-          s.setScalar(on ? 1 : 0.0001).multiply(face ? new THREE.Vector3(0.0066, 0.0056, 0.0034) : new THREE.Vector3(0.0066, 0.0034, 0.0056));
+          s.setScalar(on ? Math.max(keep, 0.0001) : 0.0001).multiply(face ? new THREE.Vector3(0.0066, 0.0056, 0.0034) : new THREE.Vector3(0.0066, 0.0034, 0.0056));
           im.setMatrixAt(i, m.compose(pts[i], q, s));
           const [r, g, bl] = heatRgb(t);
           c.setRGB(r / 255, g / 255, bl / 255, THREE.SRGBColorSpace).lerp(cold, 1 - Math.min(1, t * 6));
@@ -67,7 +67,7 @@ export function WeldBead({ ref }: { ref: Ref<WeldHandle> }) {
         for (let j = 0; j < 2; j++) {
           joints.uJ.value[j].copy(pts[j * JOINT + FACE - 1]);
           const since = tip - j * JOINT, up = Math.min(Math.max(since / 14, 0), 1), down = Math.min(Math.max((since - JOINT) / 40, 0), 1);
-          joints.uJH.value[j] = gone ? 0 : up * (0.74 - 0.2 * down);
+          joints.uJH.value[j] = keep * up * (0.74 - 0.2 * down);
         }
         const live = tip > 0 && tip < pts.length;
         l.intensity = live ? 0.5 : 0;

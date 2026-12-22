@@ -5,7 +5,7 @@ import { Projects } from "@/components/Projects";
 import { Schema } from "@/components/Schema";
 import { Shell } from "@/components/Shell";
 import { SERVICE_PAGES } from "@/data/service-pages";
-import { href, SHARE, SITE, still } from "@/lib/site";
+import { href, ready, SHARE, SITE, still } from "@/lib/site";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => SERVICE_PAGES.map((p) => ({ usluga: p.slug }));
@@ -33,7 +33,7 @@ export default async function ServicePage({ params }: Props) {
       <section className="need">
         <h2>Какво да ни изпратите</h2>
         <ul>{p.send.map((s) => <li key={s}>{s}</li>)}</ul>
-        <div>{p.body.map((b) => <p key={b}>{b}</p>)}{p.scene && <a href={`${href("/")}#${p.scene}`}>Вижте го в 3D</a>}</div>
+        <div>{p.body.filter(ready).map((b) => <p key={b}>{b}</p>)}{p.scene && <a href={`${href("/")}#${p.scene}`}>Вижте го в 3D</a>}</div>
       </section>
       <Projects only={p.id} heading="Наши проекти" />
       <Contact service={p.id} />

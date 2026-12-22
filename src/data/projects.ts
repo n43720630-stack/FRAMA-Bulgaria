@@ -1,14 +1,15 @@
+import { DRAFT } from "@/lib/site";
 import type { ServiceId } from "./services";
 
 /**
  * Завършени проекти. Един запис = един проект; снимките са в /public/images/<папка>/.
- * Докато няма `src`, на сайта стои заместител „Снимка: <описание>“.
- * Данните в [скоби] чакат истинските. Записи без истинска снимка не се показват на търсачките като проекти.
+ * Проект без нито една снимка (`src`) не се показва на пуснатия сайт. Галерията се появява сама с първия готов запис.
+ * Данните в [скоби] чакат истинските.
  */
 export type ProjectPhoto = { src?: string; alt: string };
 export type Project = { id: string; title: string; service: ServiceId; city: string; size: string; photos: ProjectPhoto[] };
 
-export const PROJECTS: Project[] = [
+const ALL: Project[] = [
   { id: "leglo-1", title: "[Рамка за легло]", service: "legla", city: "[град]", size: "[размери]", photos: [{ alt: "готова рамка за легло, общ план" }, { alt: "заварен ъгъл на рамката, отблизо" }] },
   { id: "ograda-1", title: "[Ограда]", service: "ogradi", city: "[град]", size: "[размери]", photos: [{ alt: "монтирана ограда, по дължината" }, { alt: "детайл на ограда" }] },
   { id: "masa-1", title: "[Крака за маса]", service: "masi-stolove", city: "[град]", size: "[размери]", photos: [{ alt: "маса с метални крака" }, { alt: "краката отблизо" }] },
@@ -18,9 +19,12 @@ export const PROJECTS: Project[] = [
   { id: "konstr-1", title: "[Метална конструкция]", service: "konstrukcii", city: "[град]", size: "[размери]", photos: [{ alt: "конструкция по време на монтаж" }, { alt: "готова конструкция" }] },
 ];
 
-/** Преди и след: само истински снимки от едно и също място, снети от една и съща точка. */
+export const PROJECTS = ALL.filter((p) => DRAFT || p.photos.some((x) => x.src));
+
+/** Преди и след: появява се, когато има и двете снимки. Само истински снимки от едно и също място, снети от една и съща точка. */
 export const BEFORE_AFTER: { title: string; before: ProjectPhoto; after: ProjectPhoto } = {
   title: "[Какво и къде]",
   before: { alt: "мястото преди монтажа" },
   after: { alt: "същото място с готовото изделие" },
 };
+export const HAS_BEFORE_AFTER = DRAFT || !!(BEFORE_AFTER.before.src && BEFORE_AFTER.after.src);

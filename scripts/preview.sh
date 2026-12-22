@@ -3,7 +3,7 @@
 # Папката _next се преименува на app, защото хостингът за преглед не приема имена, които започват с "_".
 set -e
 cd "$(dirname "$0")/.."
-PREVIEW=1 NEXT_PUBLIC_BASE=. npx next build
+PREVIEW=1 NEXT_PUBLIC_BASE=. NEXT_PUBLIC_NO_SERVER=1 NEXT_PUBLIC_DRAFT="${DRAFT:-}" npx next build
 rm -rf preview && cp -r .next-preview preview
 find preview -name '*.txt' -delete; rm -rf preview/404* preview/_not-found* preview/images preview/sitemap.xml
 mv preview/_next preview/app

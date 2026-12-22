@@ -15,4 +15,12 @@ export function check(f: Fields): Partial<Record<keyof Fields, string>> {
   return e;
 }
 export const serviceName = (id: string) => SERVICES[id as ServiceId] ?? id;
+/** Запитването като обикновен текст: за Viber и SMS, когато сайтът няма сървър */
+export const asText = (f: Fields) => [
+  `Запитване от сайта: ${serviceName(f.service)}`,
+  f.size.trim() && `Размери: ${f.size.trim()}`,
+  f.city.trim() && `Град: ${f.city.trim()}`,
+  f.text.trim(),
+  `${f.name.trim()}, ${f.phone.trim()}`,
+].filter(Boolean).join("\n");
 export const FILE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "application/pdf"];

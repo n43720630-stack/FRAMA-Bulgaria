@@ -80,8 +80,8 @@ html.lenis, html.lenis body { height: auto; }
 .stage-bg { z-index: -1; background: #fffaf0; }
 /* в тъмните сцени подът хваща малко студена светлина */
 .stage-bg::before { content: ""; position: absolute; inset: 0; opacity: var(--room, 0); }
-.stage-bg[data-room]::before { background: linear-gradient(rgb(11 13 15 / 0.35), rgb(11 13 15 / 0.35)), url("/media/h4/rabotilnica.webp") center / cover; }
-@media (max-aspect-ratio: 17/20) { .stage-bg[data-room]::before { background-image: linear-gradient(rgb(11 13 15 / 0.4), rgb(11 13 15 / 0.4)), url("/media/h4/rabotilnica-s.webp"); } }
+.stage-bg[data-room]::before { background: linear-gradient(rgb(11 13 15 / 0.35), rgb(11 13 15 / 0.35)), var(--room-l) center / cover; }
+@media (max-aspect-ratio: 17/20) { .stage-bg[data-room]::before { background-image: linear-gradient(rgb(11 13 15 / 0.4), rgb(11 13 15 / 0.4)), var(--room-s); } }
 .stage-bg::after { content: ""; position: absolute; inset: 0; opacity: var(--glow, 0); background: radial-gradient(ellipse 62% 40% at 62% 78%, rgb(96 116 140 / 0.42), transparent 72%), linear-gradient(0deg, rgb(120 134 150 / 0.1), transparent 46%); }
 .stage-canvas { z-index: 1; }
 .stage-canvas canvas { display: block; }
@@ -218,7 +218,7 @@ html.lenis, html.lenis body { height: auto; }
 /* ---------- обикновени секции между 3D сцените ---------- */
 .flow { position: relative; z-index: 4; background: #fff; }
 .projects, .process { padding: clamp(84px, 11vw, 168px) var(--gutter); background: #fff; }
-.projects { position: relative; }
+.projects, .process { position: relative; }
 .projects h2, .ba h2, .process h2, .need h2 { font-size: clamp(54px, 8vw, 136px); }
 .projects-head { display: grid; gap: 26px; margin-bottom: clamp(30px, 4vw, 60px); }
 .projects-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(28px, 3vw, 48px) clamp(14px, 1.6vw, 26px); }
@@ -313,9 +313,14 @@ html.lenis, html.lenis body { height: auto; }
 .trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .form-end { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
 .form-end p { flex: 1 1 220px; font-size: 16px; color: var(--color-mist); }
-.form a, .legal a { text-decoration: underline; text-underline-offset: 3px; }
+.form a:not(.btn), .legal a { text-decoration: underline; text-underline-offset: 3px; }
 .form-end .btn { min-width: 250px; } .form-end .btn:disabled { opacity: 0.7; }
 .form-fail { padding: 14px 16px; font-weight: 600; color: var(--color-ink); background: #ffd9c2; }
+.form-end p.wide { flex-basis: 100%; }
+.form-own { padding: 20px; color: var(--color-ink); background: #fff; }
+.form-own h3 { font-size: 40px; } .form-own p { margin: 10px 0 14px; }
+.form-own pre { padding: 14px; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--color-steel); }
+.form-own div { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .form-done h3 { font-size: clamp(44px, 4.6vw, 76px); } .form-done p { margin: 16px 0 24px; font-size: 20px; }
 .form-done:focus { outline: none; }
 @media (max-width: 559px) { .form { grid-template-columns: 1fr; } .form > * { grid-column: 1; } .form-end .btn { width: 100%; min-width: 0; padding-inline: 10px; } }
@@ -372,7 +377,7 @@ html.lenis, html.lenis body { height: auto; }
 .wipe-edge::before { content: ""; position: absolute; top: -10px; bottom: -10px; left: -6px; width: 12px; background: radial-gradient(ellipse 6px 5px at 50% 30%, #fffdf4 0 45%, #f0c878 70%, #c98a3f 100%) 0 0/12px 7px; box-shadow: 0 0 26px 7px rgb(255 214 140 / 0.75), 0 0 90px 22px rgb(255 190 100 / 0.35); }
 @media (max-width: 819px) and (min-height: 501px), (max-width: 559px) {
   .pin .scene-title { top: 84px; font-size: clamp(56px, min(18vw, 11.5svh), 112px); }
-  .layer-over .pin::before { content: ""; position: absolute; inset: auto 0 0 0; height: calc(var(--bar) + 230px); background: linear-gradient(0deg, var(--scene-bg) 0 72%, transparent); opacity: var(--fade, 0); }
+  .layer-over .pin::before { content: ""; position: absolute; inset: auto 0 0 0; height: calc(var(--bar) + 230px + var(--more, 0px)); background: linear-gradient(0deg, var(--scene-bg) 0 72%, transparent); opacity: var(--fade, 0); }
   .pin .beat { right: var(--gutter); bottom: calc(var(--bar) + 26px); }
   .pin .beat h3 { font-size: clamp(42px, 12.5vw, 72px); margin-bottom: 12px; }
   .pin .beat-last { top: auto; width: auto; }

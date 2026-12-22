@@ -15,6 +15,7 @@ import { ScrollDriver } from "@/components/ScrollDriver";
 import { Seam } from "@/components/Seam";
 import { Sound } from "@/components/Sound";
 import { Stage } from "@/components/Stage";
+import { HAS_BEFORE_AFTER } from "@/data/projects";
 import { SCENES } from "@/data/scenes";
 import { LEN } from "@/scene/timing";
 
@@ -35,7 +36,7 @@ export default function Home() {
         ))}
         <div className="flow">
           <Projects />
-          <BeforeAfter />
+          {HAS_BEFORE_AFTER && <BeforeAfter />}
           <Process />
         </div>
         <div className="portal-space" data-key="portal" style={{ "--len": LEN.portal } as React.CSSProperties} />

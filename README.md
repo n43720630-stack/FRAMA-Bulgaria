@@ -30,7 +30,13 @@
     python3 scripts/loop.py media-src/h2-iskri.mp4
     python3 scripts/textures.py media-src/h3-shlifovana.webp media-src/h3-valcovana.webp media-src/h3-cvetove.webp
 
-`scripts/preview.sh` прави статично копие за преглед в `preview/`.
+`scripts/preview.sh` прави статично копие за преглед в `preview/`. С `DRAFT=1` показва и заместителите за снимки.
+
+## Как е пуснат сега
+
+Сайтът е в GitHub Pages, без сървър: клонът `gh-pages` съдържа готовите файлове от `scripts/pages.sh`. Формата подрежда съобщение и посетителят го праща във Viber или като SMS. Галерията, „преди и след“ и снимките в 3D сцените се показват сами, щом в `src/data/projects.ts` и `src/data/scene-photos.ts` се добавят истински файлове.
+
+За изпращане по имейл е нужен хостинг с Node.js и обикновеният `npm run build`.
 
 ## Форма за запитване
 

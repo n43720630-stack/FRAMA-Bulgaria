@@ -1,4 +1,6 @@
 /** Моменти от сценария, без зависимост от three: ползват ги текстът, скролът и 3D сцената. */
+import { hasPhoto } from "@/data/scene-photos";
+import { SCENES } from "@/data/scenes";
 import { smooth } from "@/lib/scroll";
 
 /** Дължина на всяка сцена в единици u (1 = един екран на компютър, около 0,7 на телефон). */
@@ -24,8 +26,11 @@ export const BUILD = { table: [0.05, 1.05], fence: [0.05, 1.55], structure: [0.4
 /** Кога масата минава през четирите форми при скрол */
 export const SHAPE_AT = [1.4, 1.85, 2.3] as const;
 
+/** 0 = показното легло от сцената, 1 = леглото от конфигуратора */
+export const own = (u: number) => smooth(WIPE.bed[1] + 0.1, WIPE.bed[3], u);
+
 /** Конфигураторът: боята се появява с него и изчезва, когато леглото се разглоби */
-export const paintAt = (u: number) => smooth(WIPE.bed[1], WIPE.bed[1] + 0.02, u) * (1 - smooth(START.table + 0.05, START.table + 0.6, u));
+export const paintAt = (u: number) => own(u) * (1 - smooth(START.table + 0.05, START.table + 0.6, u));
 
 /** 0 = светла секция, 1 = тъмна */
 export function darkAt(u: number) {
@@ -35,8 +40,9 @@ export function darkAt(u: number) {
 
 /** Дял на снимката върху екрана: 0 няма, 1 стои */
 export function photoAt(u: number) {
-  for (const k in WIPE) {
-    const v = u - START[k as keyof typeof WIPE], [a, b, c, d] = WIPE[k as keyof typeof WIPE];
+  for (const { key: k, photo } of SCENES) {
+    if (!hasPhoto(photo)) continue;
+    const v = u - START[k], [a, b, c, d] = WIPE[k];
     if (v > a && v < d) return smooth(a, b, v) * (1 - smooth(c, d, v));
   }
   return 0;

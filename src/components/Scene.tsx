@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import type { SceneDef } from "@/data/scenes";
-import { scenePhotos } from "@/data/scene-photos";
+import { hasPhoto, scenePhotos } from "@/data/scene-photos";
 import { setInquiry } from "@/lib/inquiry";
 import { isFullMotion, onScroll, scroll, smooth, windowed, yOf } from "@/lib/scroll";
 import { still } from "@/lib/site";
@@ -15,14 +15,14 @@ const NARROW = "(max-width: 819px) and (min-height: 501px), (max-width: 559px)";
 /** Една 3D сцена: текстът върви със скрола, накрая моделът минава в реална снимка с бутон. */
 export function Scene({ scene }: { scene: SceneDef }) {
   const root = useRef<HTMLElement>(null);
-  const start = START[scene.key], wipe = WIPE[scene.key], full = scene.title.join(" ");
+  const start = START[scene.key], wipe = WIPE[scene.key], full = scene.title.join(" "), photoOn = hasPhoto(scene.photo);
 
   useEffect(() => {
     const el = root.current;
     if (!el || !isFullMotion()) return;
     const q = <T extends HTMLElement>(s: string) => [...el.querySelectorAll<T>(s)];
     const lines = q("[data-line]"), beats = q("[data-beat]"), last = q("[data-last]")[0];
-    const photo = q(".scene-full [data-photo]")[0], edge = q("[data-edge]")[0], pin = q(".layer-over .pin")[0];
+    const photo = q(".scene-full [data-photo]").at(0), edge = q("[data-edge]").at(0), pin = q(".layer-over .pin")[0];
     const narrow = window.matchMedia(NARROW), [w0, w1, x0, x1] = wipe, [ta, tb, tc, td] = scene.titleWin;
     let live: boolean | undefined;
     const render = () => {
@@ -46,13 +46,16 @@ export function Scene({ scene }: { scene: SceneDef }) {
         else b.style.visibility = v < 0.01 ? "hidden" : "visible";
       });
       const w = smooth(w0, w1, u) * (1 - smooth(x0, x1, u)), x = (1 - w) * 100;
-      photo.style.clipPath = `inset(0 0 0 ${x.toFixed(2)}%)`;
-      photo.style.visibility = w === 0 ? "hidden" : "visible";
-      edge.style.transform = `translateX(${x.toFixed(2)}%)`;
-      edge.style.opacity = String(windowed(w, 0, 0.04, 0.93, 1));
+      if (photo && edge) {
+        photo.style.clipPath = `inset(0 0 0 ${x.toFixed(2)}%)`;
+        photo.style.visibility = w === 0 ? "hidden" : "visible";
+        edge.style.transform = `translateX(${x.toFixed(2)}%)`;
+        edge.style.opacity = String(windowed(w, 0, 0.04, 0.93, 1));
+      }
       /* последният блок остава достъпен с клавиатура, затова не е visibility: hidden */
       const v = smooth(w0 + 0.05, w1 - 0.08, u) * (1 - smooth(x0 - 0.02, x0 + 0.12, u));
       last.style.opacity = v.toFixed(3);
+      pin.style.setProperty("--more", `${photo ? 0 : Math.round(v * 130)}px`);
       last.style.transform = `translateY(calc(${narrow.matches ? "0px" : "-50%"} + ${((1 - v) * 26).toFixed(1)}px))`;
       last.style.pointerEvents = v > 0.5 ? "auto" : "none";
     };
@@ -83,7 +86,7 @@ export function Scene({ scene }: { scene: SceneDef }) {
           <a href="#zapitvane" className="btn btn-tone mt-8" onClick={ask}>Искам подобно</a>
         </div>
         <img {...still(scene.still.src)} width={1560} height={990} loading="lazy" alt={scene.still.alt} />
-        <Photo photo={scenePhotos[scene.photo]} className="aspect-[16/9] md:col-span-2" />
+        {photoOn && <Photo photo={scenePhotos[scene.photo]} className="aspect-[16/9] md:col-span-2" />}
       </div>
 
       <div className="scene-full">
@@ -94,8 +97,7 @@ export function Scene({ scene }: { scene: SceneDef }) {
             {scene.beats.map((b) => (
               <div key={b.text} className="beat" data-beat>{b.title && <h3>{b.title}</h3>}<p>{b.text}</p>{b.shapes && <div onFocus={reveal(b.win[1], b.win[2])}><ShapePicker /></div>}</div>
             ))}
-            <Photo photo={scenePhotos[scene.photo]} />
-            <div className="wipe-edge" data-edge aria-hidden="true" />
+            {photoOn && <><Photo photo={scenePhotos[scene.photo]} /><div className="wipe-edge" data-edge aria-hidden="true" /></>}
             <div className="beat beat-last" data-last>
               <h3>{scene.last.title}</h3>
               <p>{scene.last.text}</p>

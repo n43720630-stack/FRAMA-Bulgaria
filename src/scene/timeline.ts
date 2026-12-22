@@ -6,7 +6,7 @@ import { Quaternion, Vector3, Matrix4, MathUtils } from "three";
 import { bed, burst, COUNT, DEFAULT_BED, fence, portal, stairs, structure, table, type Profile, type TableShape, type V3 } from "./layouts";
 import { pick, SHAPES } from "./shape";
 import { cfg } from "./bed-config";
-import { BED, BUILD, SHAPE_AT, START, WIPE } from "./timing";
+import { BED, BUILD, own, SHAPE_AT, START } from "./timing";
 
 type Layout = Profile[] | "table" | "bed";
 type Segment = { u0: number; u1: number; from: Layout; to: Layout; stagger: number; lift: number };
@@ -78,8 +78,10 @@ function bedPose(i: number, u: number, out: Pose): Pose {
     if (cfg.fly) bedFrom = bedNow.map((q) => { const s = pose(q); return { ...s, pos: s.pos.clone(), quat: s.quat.clone() }; });
     bedNow = bed(cfg.params); bedSeen = cfg.v;
   }
-  const to = pose((u < WIPE.bed[1] ? L.bed : bedNow)[i]);
-  if (u < WIPE.bed[1] || cfg.t >= 1 || !bedFrom[i]) return mix(to, to, 0, out);
+  /* между сцената и конфигуратора леглото плавно приема избраните размери */
+  const k = own(u), to = pose(bedNow[i]);
+  if (k < 1) return mix(pose(L.bed[i]), to, k, out);
+  if (cfg.t >= 1 || !bedFrom[i]) return mix(to, to, 0, out);
   const t = ease(MathUtils.clamp(cfg.t * 1.3 - ((i * 7) % 10) * 0.03, 0, 1)), move = bedFrom[i].pos.distanceTo(to.pos);
   mix(bedFrom[i], to, t, out);
   out.pos.y += Math.sin(Math.PI * t) * Math.min(move * 0.45, 0.4);

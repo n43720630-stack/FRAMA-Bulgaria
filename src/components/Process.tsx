@@ -31,6 +31,7 @@ export function Process() {
   }, []);
   return (
     <section className="process" aria-labelledby="proces-h">
+      <span id="proces" className="anchor" />
       <h2 id="proces-h">От идея до монтаж</h2>
       <div ref={root} className="process-line">
         <i className="process-seam" aria-hidden="true" /><i className="process-tip" aria-hidden="true" />

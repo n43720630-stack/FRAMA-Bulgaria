@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
-/** PREVIEW=1 прави статично копие за преглед; обикновеният build остава сървърен заради формата. */
-const preview = process.env.PREVIEW === "1";
+/** PREVIEW=1 = копие за преглед, PAGES=1 = сайт без сървър за GitHub Pages; обикновеният build е сървърен заради формата. */
+const pages = process.env.PAGES === "1", preview = process.env.PREVIEW === "1" || pages;
 
 const config: NextConfig = {
   reactStrictMode: true,
@@ -16,6 +16,6 @@ const config: NextConfig = {
       ];
     },
   }),
-  ...(preview ? { output: "export", images: { unoptimized: true }, distDir: ".next-preview" } : {}),
+  ...(preview ? { output: "export", images: { unoptimized: true }, distDir: pages ? ".next-pages" : ".next-preview", ...(pages ? { basePath: process.env.NEXT_PUBLIC_BASE } : {}) } : {}),
 };
 export default config;

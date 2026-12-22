@@ -1,7 +1,9 @@
+import { DRAFT } from "@/lib/site";
+
 /**
  * Реална снимка, в която преминава всяка 3D сцена.
  * Сложете файла в /public/images/<папка>/ и попълнете `src`, например "/images/ogradi/ograda-1.webp".
- * Докато `src` е празно, на сайта стои заместител „Снимка: <описание>“.
+ * Докато `src` е празно, 3D моделът остава на екрана и до него стои само текстът с бутона.
  */
 export type ScenePhoto = { src?: string; alt: string };
 
@@ -12,3 +14,5 @@ export const scenePhotos = {
   navesi: { alt: "готов навес или конструкция, общ план" },
   stalbishta: { alt: "готово стълбище с парапет, общ план" },
 } satisfies Record<string, ScenePhoto>;
+
+export const hasPhoto = (id: keyof typeof scenePhotos) => DRAFT || !!(scenePhotos[id] as ScenePhoto).src;

@@ -1,3 +1,4 @@
+import { PROJECTS } from "@/data/projects";
 import { SERVICE_PAGES } from "@/data/service-pages";
 import { SERVICES } from "@/data/services";
 import { href, SITE } from "@/lib/site";
@@ -9,7 +10,7 @@ export function Footer({ home }: { home?: boolean }) {
       <div>
         <span>{SITE.name}, {SITE.city}</span>
         <a href={SITE.tel}>{SITE.phone}</a>
-        <a href={href("/proekti")}>Проекти</a>
+        {PROJECTS.length > 0 && <a href={href("/proekti")}>Проекти</a>}
         <a href={href("/poveritelnost")}>Поверителност</a>
         <a href={home ? "#nachalo" : href("/")}>Към началото</a>
       </div>

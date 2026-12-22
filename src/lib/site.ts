@@ -5,10 +5,16 @@ export const SITE = {
   tel: "tel:+359877754211",
   viber: "viber://chat?number=%2B359877754211",
 };
-/** Пътища към файлове в /public. NEXT_PUBLIC_BASE се ползва само за статичното копие. */
-export const asset = (path: string) => `${process.env.NEXT_PUBLIC_BASE ?? ""}${path}`;
-/** Връзка към друга страница. В статичното копие страниците са отделни .html файлове. */
-export const href = (path: string) => (process.env.NEXT_PUBLIC_BASE ? (path === "/" ? "./index.html" : `.${path}.html`) : path);
+/** Папка, в която стои сайтът: празно на собствен домейн, "/FRAMA-Bulgaria" в GitHub Pages, "." в копието за преглед */
+const BASE = process.env.NEXT_PUBLIC_BASE ?? "";
+export const asset = (path: string) => `${BASE}${path}`;
+/** Връзка към друга страница. В копието за преглед страниците са отделни .html файлове. */
+export const href = (path: string) => (BASE === "." ? (path === "/" ? "./index.html" : `.${path}.html`) : BASE + path);
+/** true = сайтът няма сървър и формата не може да праща имейл: посетителят праща съобщението сам */
+export const NO_SERVER = !!process.env.NEXT_PUBLIC_NO_SERVER;
+/** Чернова: показва заместителите за снимки и текстовете в [скоби]. На пуснатия сайт ги няма. */
+export const DRAFT = process.env.NEXT_PUBLIC_DRAFT === "1";
+export const ready = (text: string) => DRAFT || !text.includes("[");
 /** Адресът на сайта; докато няма домейн, е празен */
 export const ORIGIN = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
 /** Снимките от /media/static имат и половин размер за телефон */

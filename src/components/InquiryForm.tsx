@@ -1,12 +1,11 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { SERVICES, type ServiceId } from "@/data/services";
-import { check, EMPTY, FILE_TYPES, LIMIT, type Fields } from "@/lib/form";
+import { asText, check, EMPTY, FILE_TYPES, LIMIT, type Fields } from "@/lib/form";
 import { setInquiry, useInquiry } from "@/lib/inquiry";
-import { href, SITE } from "@/lib/site";
+import { href, NO_SERVER, SITE } from "@/lib/site";
 
-type Status = { kind: "idle" | "busy" | "ok" } | { kind: "fail"; text: string };
-const PREVIEW = process.env.NEXT_PUBLIC_BASE === ".";
+type Status = { kind: "idle" | "busy" | "ok" } | { kind: "fail"; text: string } | { kind: "own"; via: "viber" | "sms"; copied: boolean };
 
 /** Снимките от телефон се смаляват преди изпращане: по-бързо при слаба мрежа */
 async function shrink(file: File): Promise<File> {
@@ -37,7 +36,7 @@ export function InquiryForm({ service }: { service?: ServiceId }) {
 
   /* на телефон съобщението е под екрана: показваме го */
   const alertBox = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (status.kind === "fail") alertBox.current?.scrollIntoView({ block: "center", behavior: "smooth" }); }, [status]);
+  useEffect(() => { if (status.kind === "fail" || status.kind === "own") alertBox.current?.scrollIntoView({ block: "center", behavior: "smooth" }); }, [status]);
 
   const set = (k: keyof Fields) => (e: { target: { value: string } }) => { setF((o) => ({ ...o, [k]: e.target.value })); if (err[k]) setErr((o) => ({ ...o, [k]: undefined })); };
   const blur = (k: keyof Fields) => () => { if (f[k]) setErr((o) => ({ ...o, [k]: check(f)[k] })); };
@@ -57,7 +56,6 @@ export function InquiryForm({ service }: { service?: ServiceId }) {
     const bad = check(f); setErr(bad);
     const first = (Object.keys(bad) as (keyof Fields)[])[0];
     if (first) { form.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus(); return; }
-    if (PREVIEW) return setStatus({ kind: "fail", text: "Това е копие за преглед и не изпраща запитвания. Полетата са попълнени правилно." });
     setStatus({ kind: "busy" });
     try {
       const d = new FormData();
@@ -70,6 +68,18 @@ export function InquiryForm({ service }: { service?: ServiceId }) {
       setStatus({ kind: "fail", text: j.message ?? "Запитването не беше изпратено. Опитайте пак след малко." });
     } catch { setStatus({ kind: "fail", text: "Няма връзка с интернет и запитването не беше изпратено. Написаното е запазено тук." }); }
   };
+
+  /* без сървър: съобщението се подрежда тук, а посетителят го праща от своя телефон */
+  const own = (via: "viber" | "sms") => async () => {
+    const bad = check(f); setErr(bad);
+    const first = (Object.keys(bad) as (keyof Fields)[])[0];
+    if (first) { form.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus(); return; }
+    const text = asText(f), q = encodeURIComponent(text);
+    const copied = await navigator.clipboard?.writeText(text).then(() => true, () => false) ?? false;
+    setStatus({ kind: "own", via, copied });
+    window.location.href = via === "sms" ? `sms:${SITE.tel.slice(4)}?body=${q}` : `${SITE.viber}&draft=${q}`;
+  };
+  const copy = async () => { const ok = await navigator.clipboard?.writeText(asText(f)).then(() => true, () => false) ?? false; if (status.kind === "own") setStatus({ ...status, copied: ok }); };
 
   if (status.kind === "ok")
     return (
@@ -88,7 +98,7 @@ export function InquiryForm({ service }: { service?: ServiceId }) {
     </div>
   );
   return (
-    <form ref={form} className="form" onSubmit={send} noValidate aria-label="Запитване">
+    <form ref={form} className="form" onSubmit={NO_SERVER ? (e) => { e.preventDefault(); void own("viber")(); } : send} noValidate aria-label="Запитване">
       {field("name", "Име", { required: true, autoComplete: "name" })}
       {field("phone", "Телефон", { required: true, type: "tel", inputMode: "tel", autoComplete: "tel" })}
       <div className="field f-service">
@@ -106,21 +116,37 @@ export function InquiryForm({ service }: { service?: ServiceId }) {
         <textarea id={id + "text"} name="text" rows={3} value={f.text} onChange={set("text")} aria-invalid={!!err.text} />
         {err.text && <p className="field-err">{err.text}</p>}
       </div>
-      <div className="field f-files">
+      {!NO_SERVER && <div className="field f-files">
         <label className="drop" htmlFor={id + "files"} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); add(e.dataTransfer.files); }}>
           <input id={id + "files"} type="file" accept="image/*,application/pdf" multiple onChange={(e) => { add(e.target.files); e.target.value = ""; }} aria-describedby={err.files ? id + "fe" : undefined} />
           <span><b>Прикачете снимка или скица</b><small>До {LIMIT.files} файла, снимки или PDF</small></span>
         </label>
         {files.length > 0 && <ul>{files.map((x, i) => <li key={x.name + i}><span>{x.name}</span><button type="button" onClick={() => setFiles(files.filter((_, n) => n !== i))} aria-label={`Махни ${x.name}`}>Махни</button></li>)}</ul>}
         {err.files && <p className="field-err" id={id + "fe"} role="alert">{err.files}</p>}
-      </div>
+      </div>}
       {/* капан за роботи: хората не го виждат */}
       <input className="trap" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-      <div className="form-end">
-        <button type="submit" className="btn btn-white" disabled={status.kind === "busy"} onClick={PREVIEW ? send : undefined /* рамката за преглед спира submit */}>{status.kind === "busy" ? "Изпращаме…" : "Изпратете запитването"}</button>
-        <p>Ползваме данните само за да Ви отговорим. <a href={href("/poveritelnost")}>Поверителност</a></p>
-      </div>
-      <div role="alert" ref={alertBox}>{status.kind === "fail" && <p className="form-fail">{status.text} Може и да се обадите на <a href={SITE.tel}>{SITE.phone}</a> или да пишете във <a href={SITE.viber}>Viber</a>.</p>}</div>
+      {NO_SERVER ? (
+        <div className="form-end">
+          {/* type="button": в някои вградени рамки браузърът спира submit */}
+          <button type="button" className="btn btn-white" onClick={own("viber")}>Изпратете във Viber</button>
+          <button type="button" className="btn btn-line" onClick={own("sms")}>Изпратете като SMS</button>
+          <p className="wide">Съобщението се подрежда на Вашето устройство и го изпращате Вие. Снимка или скица добавете в чата.</p>
+        </div>
+      ) : (
+        <div className="form-end">
+          <button type="submit" className="btn btn-white" disabled={status.kind === "busy"}>{status.kind === "busy" ? "Изпращаме…" : "Изпратете запитването"}</button>
+          <p>Ползваме данните само за да Ви отговорим. <a href={href("/poveritelnost")}>Поверителност</a></p>
+        </div>
+      )}
+      <div role="alert" ref={alertBox}>{status.kind === "own" && (
+        <div className="form-own">
+          <h3>Остава да го изпратите</h3>
+          <p>{status.via === "viber" ? "Отваряме Viber с нашия номер." : "Отваряме съобщенията с готов текст."} {status.copied ? "Текстът е и копиран: ако чатът е празен, задръжте пръст в полето и го поставете." : "Ако чатът е празен, копирайте текста оттук."}</p>
+          <pre>{asText(f)}</pre>
+          <div><button type="button" className="btn btn-ink" onClick={copy}>{status.copied ? "Копирано" : "Копирайте текста"}</button><a className="btn btn-line" href={SITE.tel}>Обадете се</a></div>
+        </div>
+      )}{status.kind === "fail" && <p className="form-fail">{status.text} Може и да се обадите на <a href={SITE.tel}>{SITE.phone}</a> или да пишете във <a href={SITE.viber}>Viber</a>.</p>}</div>
     </form>
   );
 }

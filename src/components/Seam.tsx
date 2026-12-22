@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { PROJECTS } from "@/data/projects";
 import { SCENES } from "@/data/scenes";
 import { heatRgb } from "@/lib/heat";
 import { onScroll, scroll } from "@/lib/scroll";
@@ -7,7 +8,8 @@ import { onScroll, scroll } from "@/lib/scroll";
 const CHAPTERS = [
   { id: "nachalo", label: "Начало" },
   ...SCENES.flatMap(({ id, label }) => (id === "legla" ? [{ id, label }, { id: "konfigurator", label: "Конфигуратор" }] : [{ id, label }])),
-  { id: "proekti", label: "Проекти" },
+  ...(PROJECTS.length ? [{ id: "proekti", label: "Проекти" }] : []),
+  { id: "proces", label: "Как работим" },
   { id: "zapitvane", label: "Запитване" },
 ];
 const STEP = 4.6;
