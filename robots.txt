@@ -1,0 +1,5 @@
+User-Agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://n43720630-stack.github.io/FRAMA-Bulgaria/sitemap.xml
