@@ -7,7 +7,7 @@ import { heatRgb } from "@/lib/heat";
 import { smooth } from "@/lib/scroll";
 import { joints } from "./Profiles";
 
-export type WeldHandle = { update: (u: number) => void };
+export type WeldHandle = { update: (u: number) => void; /** къде е дъгата сега; null = не гори */ tip: THREE.Vector3 | null };
 
 const FACE = 17, TOP = 15, JOINT = FACE + TOP;
 
@@ -23,7 +23,7 @@ function path() {
 }
 
 export function WeldBead({ ref }: { ref: Ref<WeldHandle> }) {
-  const mesh = useRef<THREE.InstancedMesh>(null), light = useRef<THREE.PointLight>(null);
+  const mesh = useRef<THREE.InstancedMesh>(null);
   const pts = useMemo(path, []);
   const material = useMemo(() => {
     /* горещите капки светят със собствения си цвят, студените са обикновен метал */
@@ -43,13 +43,14 @@ export function WeldBead({ ref }: { ref: Ref<WeldHandle> }) {
 
   useImperativeHandle(ref, () => {
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), c = new THREE.Color(), cold = new THREE.Color("#7b838a");
-    const [a, b] = BED.weld;
+    const [a, b] = BED.weld, at = new THREE.Vector3();
     return {
+      tip: null as THREE.Vector3 | null,
       update(u) {
-        const im = mesh.current, l = light.current;
-        if (!im || !l) return;
+        const im = mesh.current;
+        if (!im) return;
         /* шевът и цветът по метала се заглаждат, докато камерата се отдалечава */
-        const keep = 1 - smooth(2.66, 2.96, u);
+        const keep = 1 - smooth(3.45, 3.75, u);
         im.visible = u > a - 0.05 && keep > 0;
         const tip = ((u - a) / (b - a)) * pts.length;
         for (let i = 0; i < pts.length; i++) {
@@ -69,17 +70,10 @@ export function WeldBead({ ref }: { ref: Ref<WeldHandle> }) {
           const since = tip - j * JOINT, up = Math.min(Math.max(since / 14, 0), 1), down = Math.min(Math.max((since - JOINT) / 40, 0), 1);
           joints.uJH.value[j] = keep * up * (0.74 - 0.2 * down);
         }
-        const live = tip > 0 && tip < pts.length;
-        l.intensity = live ? 0.5 : 0;
-        if (live) l.position.copy(pts[Math.floor(tip)]).add(s.set(0.02, 0.015, 0.05));
+        this.tip = tip > 0 && tip < pts.length ? at.copy(pts[Math.floor(tip)]) : null;
       },
     };
   }, [pts, glow]);
 
-  return (
-    <>
-      <instancedMesh ref={mesh} args={[geometry, material, pts.length]} frustumCulled={false} visible={false} />
-      <pointLight ref={light} color="#ffe9c4" distance={1} decay={2} intensity={0} />
-    </>
-  );
+  return <instancedMesh ref={mesh} args={[geometry, material, pts.length]} frustumCulled={false} visible={false} />;
 }

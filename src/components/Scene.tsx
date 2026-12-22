@@ -3,65 +3,55 @@ import { useEffect, useRef } from "react";
 import type { SceneDef } from "@/data/scenes";
 import { hasPhoto, scenePhotos } from "@/data/scene-photos";
 import { isFullMotion, onScroll, scroll, smooth, windowed, yOf } from "@/lib/scroll";
-import { href, SITE, still } from "@/lib/site";
+import { href, SITE } from "@/lib/site";
 import { LEN, START, WIPE } from "@/scene/timing";
 import { Photo } from "./Photo";
+import { Still } from "./Still";
 import { ShapePicker } from "./ShapePicker";
 
-const NARROW = "(max-width: 819px) and (min-height: 501px), (max-width: 559px)"; /* същото условие като в globals.css */
-
-/** Една 3D сцена: текстът върви със скрола, накрая моделът минава в реална снимка с бутон. */
+/** Една 3D сцена: текстът се появява, когато светлината покаже готовото изделие. Когато има реална снимка, моделът минава в нея. */
 export function Scene({ scene }: { scene: SceneDef }) {
   const root = useRef<HTMLElement>(null);
-  const start = START[scene.key], wipe = WIPE[scene.key], full = scene.title.join(" "), photoOn = hasPhoto(scene.photo);
+  const start = START[scene.key], wipe = WIPE[scene.key], photoOn = hasPhoto(scene.photo);
 
   useEffect(() => {
     const el = root.current;
     if (!el || !isFullMotion()) return;
-    const q = <T extends HTMLElement>(s: string) => [...el.querySelectorAll<T>(s)];
-    const lines = q("[data-line]"), beats = q("[data-beat]"), last = q("[data-last]")[0];
-    const photo = q(".scene-full [data-photo]").at(0), edge = q("[data-edge]").at(0), pin = q(".layer-over .pin")[0];
-    const narrow = window.matchMedia(NARROW), [w0, w1, x0, x1] = wipe, [ta, tb, tc, td] = scene.titleWin;
+    const says = [...el.querySelectorAll<HTMLElement>("[data-say]")];
+    const photo = el.querySelector<HTMLElement>(".scene-full [data-photo]"), edge = el.querySelector<HTMLElement>("[data-edge]"), [w0, w1, x0, x1] = wipe;
     let live: boolean | undefined;
     const render = () => {
       let u = scroll.u - start;
       const on = u > -0.2 && u < LEN[scene.key] + 0.1;
       if (!on) {
-        /* извън сцената: още едно изчисление в крайната точка скрива всичко, после не правим нищо. Бутоните остават достъпни с Tab. */
+        /* извън сцената: още едно изчисление в крайната точка скрива всичко, после не правим нищо */
         if (live === false) return;
         u = u < 0 ? -1 : LEN[scene.key] + 1;
       }
       live = on;
-      lines.forEach((l, i) => { l.style.transform = `translateY(${((1 - smooth(ta + i * 0.1, tb - 0.1 + i * 0.1, u)) * 135 - smooth(tc + i * 0.05, td - 0.05 + i * 0.05, u) * 135).toFixed(2)}%)`; });
-      /* на телефон: плътен фон под текста, докато стоманата е в едър план */
-      pin.style.setProperty("--fade", (smooth(ta + 0.15, ta + 0.45, u) * (1 - smooth(x0, x1, u))).toFixed(2));
-      beats.forEach((b, i) => {
-        const v = windowed(u, ...(scene.beats[i].win as [number, number, number, number]));
-        b.style.opacity = v.toFixed(3);
-        b.style.transform = `translateY(${((1 - v) * 26).toFixed(1)}px)`;
-        /* изборът на форма остава достъпен с клавиатура */
-        if (scene.beats[i].shapes) b.style.pointerEvents = v > 0.5 ? "auto" : "none";
-        else b.style.visibility = v < 0.01 ? "hidden" : "visible";
+      says.forEach((e, i) => {
+        const [a, b, c, d] = scene.says[i].win, rows = e.children;
+        /* редовете влизат един след друг и излизат заедно */
+        for (let k = 0; k < rows.length; k++) {
+          const row = rows[k] as HTMLElement, lag = k * 0.05, v = windowed(u, a + lag, b + lag, c, d);
+          row.style.opacity = v.toFixed(3);
+          row.style.transform = `translateY(${((1 - smooth(a + lag, b + lag, u)) * 34 - smooth(c, d, u) * 20).toFixed(1)}px)`;
+        }
+        const v = windowed(u, a, b, c, d); e.style.setProperty("--v", v.toFixed(3));
+        /* бутоните остават достъпни с Tab, затова се скриват само блокове без тях */
+        if (scene.says[i].act || scene.says[i].shapes) e.style.pointerEvents = v > 0.5 ? "auto" : "none"; else e.style.visibility = v < 0.01 ? "hidden" : "visible";
       });
-      const w = smooth(w0, w1, u) * (1 - smooth(x0, x1, u)), x = (1 - w) * 100;
       if (photo && edge) {
-        photo.style.clipPath = `inset(0 0 0 ${x.toFixed(2)}%)`;
-        photo.style.visibility = w === 0 ? "hidden" : "visible";
-        edge.style.transform = `translateX(${x.toFixed(2)}%)`;
-        edge.style.opacity = String(windowed(w, 0, 0.04, 0.93, 1));
+        const w = smooth(w0, w1, u) * (1 - smooth(x0, x1, u)), x = (1 - w) * 100;
+        photo.style.clipPath = `inset(0 0 0 ${x.toFixed(2)}%)`; photo.style.visibility = w === 0 ? "hidden" : "visible";
+        edge.style.transform = `translateX(${x.toFixed(2)}%)`; edge.style.opacity = String(windowed(w, 0, 0.04, 0.93, 1));
       }
-      /* последният блок остава достъпен с клавиатура, затова не е visibility: hidden */
-      const v = smooth(w0 + 0.05, w1 - 0.08, u) * (1 - smooth(x0 - 0.02, x0 + 0.12, u));
-      last.style.opacity = v.toFixed(3);
-      pin.style.setProperty("--more", `${photo ? 0 : Math.round(v * 130)}px`);
-      last.style.transform = `translateY(calc(${narrow.matches ? "0px" : "-50%"} + ${((1 - v) * 26).toFixed(1)}px))`;
-      last.style.pointerEvents = v > 0.5 ? "auto" : "none";
     };
     render();
     return onScroll(render);
   }, [scene, start, wipe]);
 
-  /* При Tab към елемент, до който сцената още не е стигнала: отиваме там, където се вижда. */
+  /* При Tab към бутон, до който сцената още не е стигнала: отиваме там, където се вижда. */
   const reveal = (a: number, b: number) => () => {
     const u = scroll.u - start;
     if (isFullMotion() && !(u > a && u < b)) window.scrollTo({ top: yOf(start + (a + b) / 2) });
@@ -72,41 +62,32 @@ export function Scene({ scene }: { scene: SceneDef }) {
       {scene.more.map((m) => <a key={m.page} href={href(m.page)} className="more">{m.label}</a>)}
     </div>
   );
-
-  const title = (
-    <h2 id={`${scene.id}-h`} className="scene-title" aria-label={full}>
-      {scene.title.map((l) => <span key={l} className="mask" aria-hidden="true"><span data-line>{l}</span></span>)}
-    </h2>
-  );
+  const named = scene.says.findIndex((s) => !s.title);
 
   return (
     <section ref={root} className="scene" data-key={scene.key} data-dark={scene.dark || undefined} style={{ "--len": LEN[scene.key], "--at": scene.at } as React.CSSProperties} aria-labelledby={`${scene.id}-h`}>
       <span id={scene.id} className="anchor" />
-      <div className="scene-static md:grid-cols-2 md:items-center">
+      {photoOn && <Photo photo={scenePhotos[scene.photo]} className="scene-static-photo aspect-[16/9]" />}
+      <div className="scene-static">
         <div>
-          <h2 className="scene-title mb-6">{full}</h2>
-          {scene.beats.map((b) => <div key={b.text} className="beat"><p>{b.shapes ? "Формите са X, U, трапец и паяк. Размерите са по Вашия плот." : b.text}</p></div>)}
+          <h2>{scene.title}</h2>
+          {scene.says.filter((s) => !s.act || s.shapes || scene.says.length === 1).map((s) => <p key={s.text}>{s.shapes ? "Формите са X, U, трапец и паяк. Размерите са по Вашия плот." : s.text}</p>)}
           {act}
         </div>
-        <img {...still(scene.still.src)} width={1560} height={990} loading="lazy" alt={scene.still.alt} />
-        {photoOn && <Photo photo={scenePhotos[scene.photo]} className="aspect-[16/9] md:col-span-2" />}
+        <Still {...scene.still} />
       </div>
 
       <div className="scene-full">
-        {!scene.over && <div className="layer layer-under"><div className="pin">{title}</div></div>}
-        <div className="layer layer-over">
-          <div className="pin">
-            {scene.over && title}
-            {scene.beats.map((b) => (
-              <div key={b.text} className="beat" data-beat>{b.title && <h3>{b.title}</h3>}<p>{b.text}</p>{b.shapes && <div onFocus={reveal(b.win[1], b.win[2])}><ShapePicker /></div>}</div>
-            ))}
-            {photoOn && <><Photo photo={scenePhotos[scene.photo]} /><div className="wipe-edge" data-edge aria-hidden="true" /></>}
-            <div className="beat beat-last" data-last>
-              <h3>{scene.last.title}</h3>
-              <p>{scene.last.text}</p>
-              <div onFocus={reveal(wipe[1] - 0.08, wipe[2])}>{act}</div>
+        <div className="pin">
+          {photoOn && <><Photo photo={scenePhotos[scene.photo]} /><div className="wipe-edge" data-edge aria-hidden="true" /></>}
+          {scene.says.map((s, i) => (
+            <div key={s.text} className={`say ${s.tone}`} data-say data-dark={s.tone === "lite" || undefined} data-top={s.top || undefined}>
+              {i === named ? <h2 id={`${scene.id}-h`}>{scene.title}</h2> : <strong>{s.title}</strong>}
+              <p>{s.text}</p>
+              {s.shapes && <div onFocus={reveal(s.win[1], s.win[2])}><ShapePicker /></div>}
+              {s.act && <div onFocus={reveal(s.win[1], s.win[2])}>{act}</div>}
             </div>
-          </div>
+          ))}
         </div>
       </div>
     </section>

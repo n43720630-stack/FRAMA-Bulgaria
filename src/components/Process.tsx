@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { onScroll } from "@/lib/scroll";
+import { Tape } from "./Tape";
 
 const STEPS = [
   { title: "Размери и идея", text: "Обаждате се и ни казвате размерите и идеята си. Каквото липсва, го уточняваме заедно." },
@@ -9,32 +10,32 @@ const STEPS = [
   { title: "Монтаж", text: "Уговаряме ден и поставяме готовото изделие на мястото му." },
 ];
 
-/** Четирите стъпки са върху един шев. Той се заварява със скрола и всяка стъпка светва, когато стигне до нея. */
+/** Ролетката се изтегля със скрола и отмерва четирите стъпки: на компютър настрани, на телефон надолу. */
 export function Process() {
-  const root = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLElement>(null);
   useEffect(() => {
-    const el = root.current;
-    if (!el) return;
+    const el = root.current!, pin = el.querySelector<HTMLElement>(".process-pin")!, tape = el.querySelector<HTMLElement>(".tape")!, items = [...el.querySelectorAll<HTMLElement>("li")];
     let was = -1;
     const render = () => {
       const r = el.getBoundingClientRect(), H = window.innerHeight;
       if (r.top > H || r.bottom < 0) return;
-      const tall = r.height > r.width * 0.9, p = Math.min(Math.max(tall ? (H * 0.68 - r.top) / r.height : (H * 0.86 - r.top) / (H * 0.5), 0), 1);
-      if (Math.abs(p - was) < 0.001) return;
-      was = p; el.style.setProperty("--p", p.toFixed(4)); el.dataset.done = String(STEPS.filter((_, i) => p > i / STEPS.length + 0.02).length);
+      const t = tape.getBoundingClientRect(), down = t.height > t.width;
+      const p = down ? Math.min(Math.max((H * 0.62 - t.top) / t.height, 0), 1) : Math.min(Math.max((H * 0.35 - r.top) / Math.max(1, r.height - pin.offsetHeight + H * 0.1), 0), 1);
+      if (Math.abs(p - was) < 0.0004) return;
+      was = p; const L = down ? t.height : t.width, x = Math.max(0, p * (L - 40)); el.style.setProperty("--x", `${x.toFixed(1)}px`); el.style.setProperty("--roll", `${(-x * 0.9).toFixed(1)}deg`);
+      items.forEach((li) => { const q = li.getBoundingClientRect(), at = down ? q.top - t.top + 24 : q.left - t.left + 40; li.toggleAttribute("data-on", x > at); });
     };
     render();
-    window.addEventListener("scroll", render, { passive: true });
+    window.addEventListener("scroll", render, { passive: true }); window.addEventListener("resize", render);
     const off = onScroll(render);
-    return () => { off(); window.removeEventListener("scroll", render); };
+    return () => { off(); window.removeEventListener("scroll", render); window.removeEventListener("resize", render); };
   }, []);
   return (
-    <section className="process" aria-labelledby="proces-h">
+    <section ref={root} className="process" aria-labelledby="proces-h">
       <span id="proces" className="anchor" />
-      <h2 id="proces-h">От идея до монтаж</h2>
-      <div ref={root} className="process-line">
-        <i className="process-seam" aria-hidden="true" /><i className="process-tip" aria-hidden="true" />
-        <ol>{STEPS.map((s, i) => <li key={s.title} data-i={i}><h3>{s.title}</h3><p>{s.text}</p></li>)}</ol>
+      <div className="process-pin">
+        <h2 id="proces-h">От идея до монтаж</h2>
+        <div className="process-line"><Tape /><ol>{STEPS.map((s) => <li key={s.title}><h3>{s.title}</h3><p>{s.text}</p></li>)}</ol></div>
       </div>
     </section>
   );

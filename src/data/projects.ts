@@ -29,8 +29,3 @@ export const BEFORE_AFTER: { title: string; before: ProjectPhoto; after: Project
 };
 export const HAS_BEFORE_AFTER = !!(BEFORE_AFTER.before.src && BEFORE_AFTER.after.src);
 
-/** Плъзгачът без снимки: един и същ 3D модел като чертеж и като готово изделие. Не е снимка на изпълнен проект. */
-export const DRAWING = {
-  before: { src: "/media/chertezh/chertezh.webp", alt: "чертеж на рамка за легло с размери 1600 на 2000 на 950 мм" },
-  after: { src: "/media/chertezh/gotovo.webp", alt: "3D модел на същата рамка, черен мат" },
-};

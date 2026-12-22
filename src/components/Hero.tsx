@@ -15,10 +15,11 @@ export function Hero() {
         <FrameSequence />
         <div className="hero-scrim" data-hero-scrim />
         <HeroSparks />
+        <div className="hero-dark" />
       </div>
       <div className="hero-hold">
         <div className="hero-copy">
-          <h1>Стомана по<br />Вашата мярка</h1>
+          <h1><span>Стомана по</span> <span>Вашата мярка</span></h1>
           <p className="mt-6 max-w-[34ch] text-[19px] leading-snug text-mist md:text-[23px]">
             Легла, маси, огради, навеси и стълбища по поръчка. Заваръчни услуги в {SITE.city}.
           </p>

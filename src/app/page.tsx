@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { CallBar } from "@/components/CallBar";
-import { BeforeAfter, DrawingSlider } from "@/components/Compare";
+import { BeforeAfter } from "@/components/Compare";
 import { Contact } from "@/components/Contact";
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
@@ -32,12 +32,11 @@ export default function Home() {
           </Fragment>
         ))}
         <div className="flow">
-          <DrawingSlider />
           <Projects />
           <BeforeAfter />
           <Process />
         </div>
-        <div className="portal-space" data-key="portal" style={{ "--len": LEN.portal } as React.CSSProperties} />
+        <div className="portal-space" data-key="sign" style={{ "--len": LEN.sign } as React.CSSProperties} />
         <Contact home />
       </main>
       <CallBar />

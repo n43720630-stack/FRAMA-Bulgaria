@@ -48,7 +48,6 @@ html.lenis, html.lenis body { height: auto; }
 .btn-line { box-shadow: inset 0 0 0 2px currentColor; }
 .act { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; margin-top: 28px; }
 .more { display: inline-flex; align-items: center; min-height: 44px; font-size: 18px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; transition: text-decoration-color 0.2s; }
-.pause-line .more { margin-top: 18px; }
 .more:hover { text-decoration-color: #e0a94a; }
 .btn-small { min-height: 46px; padding: 0 20px; font-size: 16px; white-space: nowrap; }
 
@@ -57,7 +56,7 @@ html.lenis, html.lenis body { height: auto; }
 .top > * { pointer-events: auto; }
 [data-tone="dark"] .top { color: #fff; }
 .top .btn { background: var(--color-ink); color: #fff; }
-[data-tone="dark"] .top .btn { background: #fff; color: var(--color-ink); }
+[data-tone-r="dark"] .top .btn { background: #fff; color: var(--color-ink); }
 .top .btn:hover, .top .btn:focus-visible { color: var(--color-ink) !important; }
 /* в края текстът минава под лентата, затова тя получава плътен фон */
 .top::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -22px; background: linear-gradient(180deg, var(--color-night) 0 64%, transparent); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
@@ -79,17 +78,13 @@ html.lenis, html.lenis body { height: auto; }
 
 /* ---------- слоеве ---------- */
 .stage { position: fixed; inset: 0; height: 100lvh; pointer-events: none; }
-.stage-bg { z-index: -1; background: #fffaf0; }
-/* в тъмните сцени подът хваща малко студена светлина */
-.stage-bg::before { content: ""; position: absolute; inset: 0; opacity: var(--room, 0); }
-.stage-bg[data-room]::before { background: linear-gradient(rgb(11 13 15 / 0.35), rgb(11 13 15 / 0.35)), var(--room-l) center / cover; }
-@media (max-aspect-ratio: 17/20) { .stage-bg[data-room]::before { background-image: linear-gradient(rgb(11 13 15 / 0.4), rgb(11 13 15 / 0.4)), var(--room-s); } }
-.stage-bg::after { content: ""; position: absolute; inset: 0; opacity: var(--glow, 0); background: radial-gradient(ellipse 62% 40% at 62% 78%, rgb(96 116 140 / 0.42), transparent 72%), linear-gradient(0deg, rgb(120 134 150 / 0.1), transparent 46%); }
-.stage-canvas { z-index: 1; }
+/* щом 3D частта е готова, картината се появява плавно */
+.stage-canvas { z-index: 1; opacity: 0; transition: opacity 0.6s; }
+[data-ready] .stage-canvas { opacity: 1; }
 .stage-canvas canvas { display: block; }
 .dims { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.dims path { fill: none; stroke: #23292e; stroke-width: 1.25; }
-.dims text { font-family: var(--font-display); font-weight: 700; font-size: 25px; fill: #23292e; text-anchor: middle; }
+.dims path { fill: none; stroke: #16202a; stroke-width: 1.15; }
+.dims text { font-family: var(--font-display); font-weight: 700; font-size: 25px; fill: #16202a; text-anchor: middle; }
 
 /* ---------- начален екран ---------- */
 .hero { position: relative; color: #fff; background: var(--color-night); min-height: 100svh; }
@@ -97,7 +92,13 @@ html.lenis, html.lenis body { height: auto; }
 .hero-media img, .hero-media canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hero-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(7 8 10 / 0.6) 0%, transparent 18%), linear-gradient(78deg, rgb(7 8 10 / 0.86) 0%, rgb(7 8 10 / 0.6) 38%, transparent 66%); }
 .hero-copy { position: relative; z-index: 3; display: flex; flex-direction: column; justify-content: flex-end; min-height: 100svh; padding: 110px var(--gutter) clamp(36px, 7svh, 84px); }
-.hero h1 { white-space: nowrap; font-size: clamp(66px, min(11.2vw, 22svh), 200px); line-height: 0.84; }
+.hero h1 { --ax: 72vw; --ay: -30vh; white-space: nowrap; font-size: clamp(66px, min(11.2vw, 22svh), 200px); line-height: 0.84; padding: 0.06em 0 0.12em; margin-bottom: -0.12em; color: transparent; background: radial-gradient(circle at var(--ax) var(--ay), #fffdf6 0, #ffffff 26vmax, #dfe8f0 42vmax, #9fb0c0 78vmax); -webkit-background-clip: text; background-clip: text; }
+.hero h1 span { display: block; }
+/* при отваряне дъгата се запалва: картината излиза от тъмното, после думите */
+.hero-dark { position: absolute; inset: 0; background: #050607; opacity: 0; animation: strike 1.15s linear both; pointer-events: none; }
+@keyframes strike { 0% { opacity: 1; } 16% { opacity: 0.94; } 22% { opacity: 0.42; } 34% { opacity: 0.86; } 62% { opacity: 0.2; } 100% { opacity: 0; } }
+.hero h1 { animation: rise 0.9s 0.3s cubic-bezier(0.2, 0.7, 0.1, 1) both; } .hero h1 ~ * { animation: rise 0.9s 0.5s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(0.22em); } to { opacity: 1; transform: none; } }
 @media (max-width: 819px) and (min-height: 501px), (max-width: 559px) {
   .hero-scrim { background: linear-gradient(0deg, rgb(7 8 10 / 0.94) 0%, rgb(7 8 10 / 0.86) 42%, transparent 68%); }
   .hero-copy { padding-bottom: calc(var(--bar) + 88px); }
@@ -128,11 +129,11 @@ html.lenis, html.lenis body { height: auto; }
 [data-motion="full"] .scene, .stage-canvas, .stage-canvas * { touch-action: pan-y; }
 html[data-grab], html[data-grab] body { cursor: grab; }
 html[data-grabbing], html[data-grabbing] * { cursor: grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
-.spin-hint { position: fixed; z-index: 24; left: 69%; bottom: 26px; display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 16px; font-size: 17px; font-weight: 700; white-space: nowrap; color: var(--color-ink); background: #fff; opacity: 0; visibility: hidden; transform: translateX(-50%); transition: opacity 0.35s, visibility 0.35s; pointer-events: none; }
+.spin-hint { position: fixed; z-index: 24; left: 68%; bottom: 30px; display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 600; white-space: nowrap; color: #fff; opacity: 0; visibility: hidden; transform: translateX(-50%); transition: opacity 0.35s, visibility 0.35s; pointer-events: none; }
 .spin-hint[data-on] { opacity: 1; visibility: visible; }
 .spin-hint svg { width: 34px; height: 18px; animation: sway 1.8s ease-in-out infinite; }
 @keyframes sway { 0%, 100% { transform: translateX(-5px); } 50% { transform: translateX(5px); } }
-@media (max-width: 819px) and (min-height: 501px), (max-width: 559px) { .spin-hint { left: 50%; bottom: auto; top: 68svh; } }
+@media (max-width: 819px) and (min-height: 501px), (max-width: 559px) { .spin-hint { left: auto; right: var(--gutter); bottom: auto; top: 21px; transform: none; font-size: 16px; gap: 8px; } .spin-hint svg { width: 28px; } }
 
 /* ---------- сцена: два слоя текст, под и над стоманата ---------- */
 .scene { position: relative; --scene-bg: var(--color-steel); }
@@ -147,8 +148,6 @@ html[data-grabbing], html[data-grabbing] * { cursor: grabbing !important; user-s
 [data-motion="full"] .portal-space { display: block; height: calc(var(--len) * var(--k) * 100svh + 100svh); margin-top: -60svh; }
 /* преди обикновена секция сцената не се застъпва със следващото */
 [data-motion="full"] .scene[data-key="stairs"] { margin-bottom: 0; }
-.scene-title { font-size: clamp(58px, min(9.6vw, 19svh), 168px); }
-.beat p { max-width: 30ch; font-size: clamp(19px, 1.55vw, 23px); line-height: 1.4; }
 .photo { position: relative; overflow: hidden; background: #cdd3d7; }
 .photo img { width: 100%; height: 100%; object-fit: cover; }
 .photo-slot { position: absolute; inset: 0; display: grid; place-items: center; padding: 32px; text-align: center; color: #333a40; font-size: 18px; }
@@ -165,25 +164,28 @@ html[data-grabbing], html[data-grabbing] * { cursor: grabbing !important; user-s
 .chips button:hover { box-shadow: inset 0 0 0 2px var(--color-ink); }
 .chips button[aria-pressed="true"] { color: #fff; background: var(--color-ink); box-shadow: none; }
 
-/* ---------- пауза ---------- */
-.pause { position: relative; z-index: 4; pointer-events: none; color: #fff; }
-.pause-hold { position: relative; display: grid; align-content: end; min-height: 70svh; padding: 96px var(--gutter) calc(clamp(56px, 13svh, 132px) + var(--bar)); overflow: hidden; background: var(--color-night); pointer-events: auto; }
-.pause-hold video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 46% 50%; }
-.pause-hold::after { content: ""; position: absolute; inset: 0; background: linear-gradient(62deg, rgb(7 8 10 / 0.9) 4%, rgb(7 8 10 / 0.6) 34%, transparent 62%); }
-[data-motion="full"] .pause { padding-top: 100svh; }
-[data-motion="full"] .pause-hold { position: sticky; top: 0; height: 100svh; }
-.pause-line { position: relative; z-index: 1; }
-.pause-line p { font-family: var(--font-display); font-weight: 800; font-size: clamp(54px, min(9.6vw, 22svh), 168px); line-height: 0.88; max-width: 11ch; }
-
-/* Когато непрозрачна секция покрие горната част на 3D картината, Chrome изрязва и долната ѝ част.
-   Непрозрачност 0.999 го спира: разликата не се вижда. */
-[data-motion="full"] .pause, [data-motion="full"] .flow { opacity: 0.999; }
+/* ---------- „Режем, заваряваме, шлифоваме.“ ---------- */
+.pause { position: relative; color: #fff; background: var(--color-night); }
+.pause video { display: block; width: 100%; height: 78svh; object-fit: cover; object-position: 46% 50%; }
+.pause-pin { position: absolute; inset: 0; }
+.verbs { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: 0 var(--gutter) calc(clamp(40px, 9svh, 96px) + var(--bar)); }
+.verbs p { font-family: var(--font-display); font-weight: 800; font-size: clamp(58px, min(8.6vw, 16svh), 160px); line-height: 0.86; }
+.verbs p span { display: block; }
+.verbs .more { margin-top: 22px; }
+.verbs.ink { color: var(--color-ink); }
+.verbs.lite { visibility: hidden; }
+[data-motion="static"] .verbs.ink { color: #fff; background: linear-gradient(62deg, rgb(7 8 10 / 0.9) 4%, rgb(7 8 10 / 0.6) 34%, transparent 62%); }
+/* видеото стои неподвижно под 3D картината и се вижда само през разреза */
+[data-motion="full"] .pause { color: inherit; background: none; pointer-events: none; }
+[data-motion="full"] .pause video { position: fixed; inset: 0; z-index: 0; height: 100lvh; visibility: hidden; }
+[data-motion="full"] .pause-pin { position: sticky; inset: auto; top: 0; z-index: 3; height: 100svh; opacity: var(--on, 0); }
+[data-motion="full"] .verbs.lite { visibility: visible; color: #fff; text-shadow: 0 2px 30px rgb(7 8 10 / 0.55); }
+[data-motion="full"] .verbs .more { pointer-events: auto; }
 
 /* ---------- обикновени секции между 3D сцените ---------- */
 .flow { position: relative; z-index: 4; background: #fff; }
-.projects, .process { padding: clamp(84px, 11vw, 168px) var(--gutter); background: #fff; }
-.projects, .process { position: relative; }
-.projects h2, .ba h2, .process h2, .need h2 { font-size: clamp(54px, 8vw, 136px); }
+.projects { position: relative; padding: clamp(84px, 11vw, 168px) var(--gutter); background: #fff; }
+.projects h2, .ba h2, .need h2 { font-size: clamp(54px, 8vw, 136px); }
 .projects-head { display: grid; gap: 26px; margin-bottom: clamp(30px, 4vw, 60px); }
 .projects-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(28px, 3vw, 48px) clamp(14px, 1.6vw, 26px); }
 .projects-grid li { grid-column: span 5; }
@@ -223,84 +225,115 @@ html[data-grabbing], html[data-grabbing] * { cursor: grabbing !important; user-s
 .ba-frame:has(:focus-visible) { outline: 3px solid #4d5f9a; outline-offset: 4px; }
 
 /* шевът свързва четирите стъпки; маската са капките, цветът зад нея изстива зад върха */
-.process h2 { margin-bottom: clamp(48px, 7vw, 110px); }
-.process-line { position: relative; --p: 0; }
-.process-line::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 1px; background: #9aa3aa; }
-.process-seam { position: absolute; left: 0; top: 0; width: calc(var(--p) * 100%); height: 13px; background: linear-gradient(270deg, #fff6dc, #e0a94a 60px, #a8622f 120px, #7a4a86 190px, #4d5f9a 270px, #868e95 380px); -webkit-mask: radial-gradient(ellipse 6px 6.5px at 50% 50%, #000 92%, transparent) 0 0/7px 13px repeat-x; mask: radial-gradient(ellipse 6px 6.5px at 50% 50%, #000 92%, transparent) 0 0/7px 13px repeat-x; }
-.process-tip { position: absolute; left: calc(var(--p) * 100%); top: 6px; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: #fffdf4; box-shadow: 0 0 14px 6px rgb(240 190 100 / 0.9), 0 0 46px 16px rgb(224 169 74 / 0.45); }
-.process ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px clamp(18px, 3vw, 56px); padding-top: 44px; }
-.process li { opacity: 0.74; transform: translateY(18px); transition: 0.5s; }
-.process-line[data-done="1"] li:nth-child(-n + 1), .process-line[data-done="2"] li:nth-child(-n + 2), .process-line[data-done="3"] li:nth-child(-n + 3), .process-line[data-done="4"] li { opacity: 1; transform: none; }
-.process h3 { font-size: clamp(34px, 3.3vw, 56px); margin-bottom: 12px; }
-.process p { max-width: 30ch; }
 @media (max-width: 819px) {
   .projects-grid li, .projects-grid li:nth-child(n) { grid-column: 1 / -1; }
   .shot { height: 62vw; }
   .ba-frame { aspect-ratio: 4 / 3; min-height: 0; } .ba-side img { object-position: 58% 50%; }
-  .process-line::before { left: 6px; right: auto; top: 0; bottom: 0; width: 1px; height: auto; }
-  .process-seam { width: 13px; height: calc(var(--p) * 100%); background: linear-gradient(0deg, #fff6dc, #e0a94a 50px, #a8622f 100px, #7a4a86 160px, #4d5f9a 230px, #868e95 330px); -webkit-mask: radial-gradient(ellipse 6.5px 6px at 50% 50%, #000 92%, transparent) 0 0/13px 7px repeat-y; mask: radial-gradient(ellipse 6.5px 6px at 50% 50%, #000 92%, transparent) 0 0/13px 7px repeat-y; }
-  .process-tip { left: 6px; top: calc(var(--p) * 100%); }
-  .process ol { grid-template-columns: 1fr; gap: 44px; padding: 0 0 12px 44px; }
+}
+
+/* ---------- процес: ролетка ---------- */
+.process { --x: 0px; position: relative; color: var(--color-ink); background: #fff; }
+.process-pin { display: flex; flex-direction: column; justify-content: center; gap: clamp(56px, 11svh, 130px); min-height: 100svh; padding: 110px 0 70px; overflow: hidden; }
+.process h2 { padding: 0 var(--gutter); font-size: clamp(60px, min(9.4vw, 19svh), 176px); }
+.process-line { position: relative; }
+.tape { position: relative; height: 84px; margin-left: var(--gutter); }
+.tape-strip { position: absolute; inset: 0; overflow: hidden; clip-path: inset(-2px calc(100% - var(--x)) -40px 0); filter: drop-shadow(0 16px 12px rgb(20 28 36 / 0.2)); }
+.tape-strip svg { display: block; }
+.tape-hook { position: absolute; left: -5px; top: -4px; width: 7px; height: 104px; background: linear-gradient(90deg, #747e86, #e3e8eb 45%, #8a939a); box-shadow: 0 8px 10px rgb(20 28 36 / 0.25); }
+.tape-case { position: absolute; left: -22px; bottom: -10px; transform: translateX(var(--x)); filter: drop-shadow(0 22px 16px rgb(20 28 36 / 0.3)); }
+.process ol { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 var(--gutter); margin-top: 0; }
+.process li { position: relative; padding: 74px 28px 0 20px; opacity: 0; transform: translateY(-18px); transition: opacity 0.45s, transform 0.6s cubic-bezier(0.2, 0.7, 0.1, 1); }
+.process li::before { content: ""; position: absolute; left: 0; top: 0; width: 1.5px; height: 100%; background: var(--color-ink); transform: scaleY(0); transform-origin: top; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.1, 1); }
+.process li[data-on] { opacity: 1; transform: none; } .process li[data-on]::before { transform: none; }
+.process h3 { font-size: clamp(38px, 3.7vw, 66px); white-space: nowrap; }
+.process p { margin-top: 12px; max-width: 24ch; font-size: clamp(18px, 1.35vw, 21px); }
+@media (min-width: 820px) { .process { height: 230svh; } .process-pin { position: sticky; top: 0; height: 100svh; } }
+@media (max-width: 819px) {
+  .process-pin { gap: 44px; padding: 104px 0 96px; }
+  .process-line { display: grid; grid-template-columns: 78px 1fr; margin: 0 var(--gutter) 0 0; }
+  .tape { width: 62px; height: auto; margin: 0 0 0 0; }
+  .tape-strip { clip-path: inset(0 -40px calc(100% - var(--x)) -2px); }
+  .tape-strip svg { position: absolute; left: 62px; top: 0; transform-origin: 0 0; transform: rotate(90deg) scale(1, 0.738); }
+  .tape-hook { left: -4px; top: -5px; width: 74px; height: 7px; background: linear-gradient(180deg, #747e86, #e3e8eb 45%, #8a939a); }
+  .tape-case { left: -52px; bottom: auto; top: -26px; transform: translateY(var(--x)) scale(0.62); transform-origin: 50% 0; }
+  .process ol { grid-template-columns: 1fr; gap: 54px; padding: 26px 0 120px; }
+  .process li { padding: 0 0 0 38px; transform: translateX(-18px); } .process li::before { left: 0; top: 20px; width: 26px; height: 1.5px; transform: scaleX(0); transform-origin: left; }
+  .process h3 { font-size: clamp(40px, 11vw, 60px); }
 }
 
 /* ---------- покана за обаждане ---------- */
-.contact { position: relative; z-index: 3; min-height: 100svh; display: grid; place-items: center; padding: 110px var(--gutter); text-align: center; color: #fff; background: var(--color-night); overflow-x: clip; }
-[data-motion="full"] .contact-home { background: none; }
+.contact { position: relative; isolation: isolate; z-index: 3; min-height: 100svh; display: grid; align-items: end; justify-items: center; padding: 110px var(--gutter) clamp(44px, 9svh, 96px); text-align: center; color: #fff; background: var(--color-night); overflow-x: clip; }
+.contact .still { position: absolute; inset: 0; z-index: -2; } .contact .still img { object-position: 50% 0; }
+.contact::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 46%, rgb(8 10 12 / 0.72) 78%); }
+[data-motion="full"] .contact-home { background: none; } [data-motion="full"] .contact-home .still { display: none; }
 .contact-in { position: relative; display: grid; justify-items: center; }
-/* рамките на портала минават зад текста: под него е по-тъмно */
-.contact-home .contact-in::before { content: ""; position: absolute; z-index: -1; inset: -16% -18%; background: radial-gradient(closest-side, rgb(11 13 15 / 0.86) 52%, transparent); }
-.contact h2 { font-size: clamp(50px, min(8vw, 15svh), 136px); max-width: 12ch; }
-.contact p { margin-top: 24px; max-width: 32ch; font-size: clamp(19px, 1.6vw, 24px); color: var(--color-mist); }
-.call-big { margin-top: clamp(28px, 5svh, 52px); flex-wrap: wrap; gap: 4px 22px; padding: 18px clamp(24px, 3vw, 44px); font-size: clamp(20px, 1.8vw, 26px); }
+.contact h2 { font-size: clamp(44px, min(5.6vw, 9.5svh), 96px); }
+.contact p { margin-top: 14px; max-width: 60ch; font-size: clamp(19px, 1.6vw, 24px); color: #d5dbe0; }
+.call-big { margin-top: clamp(20px, 3.6svh, 38px); flex-wrap: wrap; gap: 4px 22px; padding: 18px clamp(24px, 3vw, 44px); font-size: clamp(20px, 1.8vw, 26px); }
 .call-big b { font-family: var(--font-display); font-weight: 800; font-size: clamp(52px, 5.4vw, 88px); line-height: 0.9; white-space: nowrap; }
+
+/* преход между страниците: кратък блясък като от дъга */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: 0.22s ease-in both leave; } ::view-transition-new(root) { animation: 0.42s ease-out both enter; }
+@keyframes leave { to { opacity: 0; filter: brightness(1.8); } } @keyframes enter { from { opacity: 0; filter: brightness(2.2); } }
 
 /* ---------- вътрешни страници ---------- */
 .page { background: #fff; }
-.lead { display: grid; gap: 40px; align-items: center; min-height: 82svh; padding: 130px var(--gutter) 64px; background: var(--color-steel); }
-.lead h1 { font-size: clamp(56px, 7.6vw, 132px); } .lead p { margin-top: 22px; max-width: 36ch; font-size: clamp(19px, 1.6vw, 24px); }
-.lead:only-child { min-height: 100svh; }
-.lead[data-dark] { color: #fff; background: var(--color-night); }
-.lead img { width: 100%; height: auto; }
-.lead[data-photo] { position: relative; isolation: isolate; } .lead[data-photo] img { position: absolute; inset: 0; z-index: -1; height: 100%; object-fit: cover; }
-.lead[data-photo]::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(78deg, rgb(7 8 10 / 0.88), rgb(7 8 10 / 0.6) 42%, transparent 72%); }
-@media (max-width: 899px) { .lead[data-photo] { align-items: end; } .lead[data-photo]::after { background: linear-gradient(0deg, rgb(7 8 10 / 0.94) 30%, rgb(7 8 10 / 0.72) 62%, transparent 88%); } }
-@media (min-width: 900px) { .lead { grid-template-columns: 1fr 1.05fr; } .lead[data-photo] { grid-template-columns: 1fr 0.6fr; } }
+.still, .still img { display: block; width: 100%; height: 100%; } .still img { object-fit: cover; }
+.lead { position: relative; isolation: isolate; display: grid; align-items: end; min-height: 100svh; padding: 130px var(--gutter) clamp(48px, 9svh, 92px); color: var(--color-ink); background: var(--color-steel); }
+.lead .still { position: absolute; inset: 0; z-index: -1; }
+.lead h1 { font-size: clamp(50px, min(5.6vw, 11.5svh), 104px); max-width: 12ch; } .lead p { margin-top: 20px; max-width: 34ch; font-size: clamp(19px, 1.5vw, 23px); }
+.lead[data-dark] { color: #fff; background: var(--color-night); } .lead[data-dark] p { color: #d5dbe0; }
+.lead[data-dark][data-photo]::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(72deg, rgb(7 8 10 / 0.88), rgb(7 8 10 / 0.5) 36%, transparent 60%); }
+.lead:not([data-dark])[data-photo]::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(72deg, rgb(238 236 232 / 0.94), rgb(238 236 232 / 0.6) 34%, transparent 56%); }
+@media (max-width: 819px) and (min-height: 501px), (max-width: 559px) {
+  .lead { padding-bottom: calc(var(--bar) + 30px); } .lead h1 { font-size: clamp(48px, 13.2vw, 84px); }
+  .lead[data-dark][data-photo]::after { background: linear-gradient(0deg, rgb(7 8 10 / 0.94) 26%, rgb(7 8 10 / 0.6) 46%, transparent 62%); }
+  .lead:not([data-dark])[data-photo]::after { background: linear-gradient(0deg, rgb(241 239 235 / 0.96) 28%, rgb(241 239 235 / 0.6) 46%, transparent 60%); }
+}
 .need { display: grid; gap: 36px clamp(30px, 6vw, 110px); padding: clamp(84px, 10vw, 150px) var(--gutter); background: #fff; }
 .need li { padding: 18px 0; font-size: clamp(21px, 1.9vw, 28px); font-weight: 600; border-top: 1px solid #9aa3aa; }
 .need > div { max-width: 44ch; } .need > div > * + * { margin-top: 14px; } .need > div a { display: inline-block; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 @media (min-width: 900px) { .need { grid-template-columns: 1fr 1fr; } .need h2 { grid-row: span 2; } }
 
-/* статичен вариант: без WebGL */
-.scene-static { display: grid; gap: 28px; background: var(--scene-bg); padding: clamp(72px, 11vw, 150px) var(--gutter); }
-.scene-static .beat + .beat { margin-top: 18px; }
+/* без 3D: същите кадри, но неподвижни, с текста на същото място */
+.scene-static { position: relative; isolation: isolate; display: grid; align-items: end; min-height: 100svh; padding: 110px var(--gutter) clamp(48px, 9svh, 92px); background: var(--scene-bg); }
+.scene-static .still { position: absolute; inset: 0; z-index: -1; }
+.scene-static h2 { font-size: clamp(50px, min(6vw, 11svh), 104px); max-width: 11ch; } .scene-static p { margin-top: 16px; max-width: 32ch; font-size: clamp(19px, 1.5vw, 23px); }
+[data-dark] .scene-static p { color: #d5dbe0; }
+[data-motion="full"] .scene-static, [data-motion="full"] .scene-static-photo { display: none; }
+@media (max-width: 819px) and (min-height: 501px), (max-width: 559px) { .scene-static { padding-bottom: 54px; } }
 
-[data-motion="full"] .scene-static { display: none; }
+/* --- текст върху 3D сцената --- */
 .scene-full { display: none; }
-[data-motion="full"] .scene-full { display: block; }
-.layer { position: absolute; inset: 0; pointer-events: none; }
-.layer-under { z-index: 0; }
-.layer-over { z-index: 3; }
+[data-motion="full"] .scene-full { display: block; position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
-.pin .scene-title { position: absolute; left: var(--gutter); top: clamp(104px, 17svh, 190px); }
-.mask { display: block; overflow: hidden; padding: 0.06em 0.04em 0.12em 0; margin-bottom: -0.14em; }
-.mask > span { display: block; will-change: transform; }
-.pin .beat { position: absolute; left: var(--gutter); bottom: clamp(56px, 13svh, 132px); opacity: 0; will-change: opacity, transform; }
-.pin .beat h3 { font-size: clamp(46px, 5.4vw, 92px); margin-bottom: 18px; }
-.pin .beat-last { bottom: auto; top: 50%; width: min(36vw, 560px); }
+.say { position: absolute; left: var(--gutter); bottom: clamp(44px, 9svh, 92px); max-width: 560px; }
+.say > * { opacity: 0; will-change: opacity, transform; }
+.say h2, .say strong { display: block; font-size: clamp(48px, min(5.4vw, 10svh), 96px); max-width: 13ch; } .say strong { font-family: var(--font-display); font-weight: 800; line-height: 0.9; max-width: none; }
+/* светлият текст стои върху мека сянка, защото подът зад него може да е осветен */
+.say.lite::before { content: ""; position: absolute; z-index: -1; inset: -90px -120px -130px calc(-1 * var(--gutter)); background: radial-gradient(ellipse 72% 70% at 32% 60%, rgb(5 7 9 / 0.74), rgb(5 7 9 / 0.5) 48%, transparent 100%); opacity: var(--v, 0); }
+.say p { margin-top: 18px; max-width: 30ch; font-size: clamp(19px, 1.5vw, 23px); line-height: 1.38; }
+.say.lite { color: #fff; } .say.lite p { color: #d5dbe0; }
+.say.ink { color: var(--color-ink); }
 .pin .photo { position: absolute; inset: 0 0 0 44%; clip-path: inset(0 0 0 100%); }
 .wipe-edge { position: absolute; top: 0; bottom: 0; left: 44%; right: 0; opacity: 0; }
 [data-motion="full"] .wipe-edge { display: block; }
 .wipe-edge::before { content: ""; position: absolute; top: -10px; bottom: -10px; left: -6px; width: 12px; background: radial-gradient(ellipse 6px 5px at 50% 30%, #fffdf4 0 45%, #f0c878 70%, #c98a3f 100%) 0 0/12px 7px; box-shadow: 0 0 26px 7px rgb(255 214 140 / 0.75), 0 0 90px 22px rgb(255 190 100 / 0.35); }
 @media (max-width: 819px) and (min-height: 501px), (max-width: 559px) {
-  .pin .scene-title { top: 84px; font-size: clamp(56px, min(18vw, 11.5svh), 112px); }
-  .layer-over .pin::before { content: ""; position: absolute; inset: auto 0 0 0; height: calc(var(--bar) + 230px + var(--more, 0px)); background: linear-gradient(0deg, var(--scene-bg) 0 72%, transparent); opacity: var(--fade, 0); }
-  .pin .beat { right: var(--gutter); bottom: calc(var(--bar) + 26px); }
-  .pin .beat h3 { font-size: clamp(42px, 12.5vw, 72px); margin-bottom: 12px; }
-  .pin .beat-last { top: auto; width: auto; }
-  /* снимката започва под горната лента, за да се чете логото */
+  .say { right: var(--gutter); bottom: calc(var(--bar) + 24px); max-width: none; }
+  .say h2, .say strong { font-size: clamp(44px, 12.6vw, 76px); max-width: 11ch; } .say strong { max-width: none; }
+  .say.lite::before { inset: -70px calc(-1 * var(--gutter)) -40px; background: linear-gradient(transparent, rgb(5 7 9 / 0.72) 34%, rgb(5 7 9 / 0.78)); }
+  .say p { margin-top: 12px; }
   .pin .photo { inset: 70px 0 auto 0; height: calc(100svh - var(--bar) - 366px); min-height: 34svh; }
   .wipe-edge { left: 0; top: 70px; bottom: auto; height: calc(100svh - var(--bar) - 366px); min-height: 34svh; }
   .dims text { font-size: 21px; }
+}
+
+/* най-малките телефони */
+@media (max-width: 374px), (max-width: 819px) and (min-height: 501px) and (max-height: 700px) {
+  .say h2, .say strong { font-size: 40px; } .say p { margin-top: 8px; font-size: 17px; } .say .act { margin-top: 14px; }
+  .say .shapes { margin-top: 12px; gap: 6px; } .say .shapes button { min-width: 48px; padding: 0 12px; font-size: 16px; } .verbs p { font-size: 50px; }
 }
 
 /* ---------- шевът: напредък и меню ---------- */
@@ -319,14 +352,9 @@ html[data-grabbing], html[data-grabbing] * { cursor: grabbing !important; user-s
   .hero-scrim { background: linear-gradient(180deg, rgb(7 8 10 / 0.92) 0%, rgb(7 8 10 / 0.8) 16%, transparent 34%), linear-gradient(78deg, rgb(7 8 10 / 0.88) 0%, rgb(7 8 10 / 0.66) 42%, transparent 70%); }
   .hero h1 { font-size: clamp(44px, 19svh, 84px); }
   .hero-copy p { margin-top: 12px; margin-bottom: 0; font-size: 17px; }
-  .scene-title { font-size: clamp(38px, min(16svh, 7.6vw), 72px) !important; }
-  .pin .beat { bottom: calc(var(--bar) + 20px); }
-  .pin .beat p { max-width: 21ch; font-size: 17px; }
-  .pin .beat h3 { font-size: min(38px, 5.6vw); margin-bottom: 10px; }
-  .pin .beat-last { bottom: auto; top: 56%; width: 37vw; }
-  .pin .beat-last p { max-width: none; }
-  .pin .beat-last .btn { margin-top: 14px; min-height: 48px; }
-  .pause-line p { font-size: 17svh; } .pause-line .more { margin-top: 8px; }
+  .say { bottom: 18px; max-width: 40vw; } .say h2, .say strong { font-size: min(13svh, 6vw); } .say p { margin-top: 8px; font-size: 17px; }
+  .say .act { margin-top: 12px; } .say .btn { min-height: 46px; } .say .shapes { margin-top: 10px; }
+  .verbs p { font-size: 17svh; } .verbs .more { margin-top: 8px; }
   .contact { padding-block: 72px 24px; }
   .contact h2 { font-size: 40px; max-width: none; } .contact p { margin-top: 10px; font-size: 17px; }
   .call-big { margin-top: 16px; padding-block: 10px; } .call-big b { font-size: 40px; }
@@ -334,4 +362,4 @@ html[data-grabbing], html[data-grabbing] * { cursor: grabbing !important; user-s
 }
 
 /* режим с наложени цветове (Windows): бутоните получават видима рамка */
-@media (forced-colors: active) { .btn, .callbar, .chips button, .shapes button, .viewer-bar button { border: 1.5px solid; } .chips [aria-pressed="true"], .shapes [aria-pressed="true"] { outline: 3px solid Highlight; } }
+@media (forced-colors: active) { .hero h1 { color: CanvasText; background: none; } .btn, .callbar, .chips button, .shapes button, .viewer-bar button { border: 1.5px solid; } .chips [aria-pressed="true"], .shapes [aria-pressed="true"] { outline: 3px solid Highlight; } }

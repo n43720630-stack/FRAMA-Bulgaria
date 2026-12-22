@@ -8,7 +8,6 @@ import { onScroll, scroll } from "@/lib/scroll";
 const CHAPTERS = [
   { id: "nachalo", label: "Начало" },
   ...SCENES.map(({ id, label }) => ({ id, label })),
-  { id: "chertezh", label: "От чертеж до изделие" },
   ...(PROJECTS.length ? [{ id: "proekti", label: "Проекти" }] : []),
   { id: "proces", label: "Как работим" },
   { id: "kontakt", label: "Обадете се" },

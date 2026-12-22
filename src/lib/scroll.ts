@@ -15,6 +15,12 @@ export const scroll = {
   track: [] as { top: number; px: number; from: number; len: number }[],
   /** вижда ли се 3D сцената изобщо */
   stage: true,
+  /** скорост на скрола в пиксели за кадър */
+  v: 0,
+  /** само за scripts/stills.cjs: камера от друг момент */
+  cam: null as number | null,
+  /** минали ли сме обикновените секции след стълбището: тогава следва финалът */
+  late: false,
 };
 
 /** Скрол в пиксели → u */

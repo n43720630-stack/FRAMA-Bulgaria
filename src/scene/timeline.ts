@@ -3,7 +3,7 @@
  * е чиста функция на u (скрол в екрани, само 3D частта). Затова назад = напред.
  */
 import { Quaternion, Vector3, Matrix4, MathUtils } from "three";
-import { bed, burst, COUNT, DEFAULT_BED, fence, portal, stairs, structure, table, type Profile, type TableShape, type V3 } from "./layouts";
+import { bed, burst, COUNT, DEFAULT_BED, fence, sign, stairs, structure, table, type Profile, type TableShape, type V3 } from "./layouts";
 import { pick, SHAPES } from "./shape";
 import { BED, BUILD, SHAPE_AT, START } from "./timing";
 
@@ -11,11 +11,11 @@ type Layout = Profile[] | "table";
 type Segment = { u0: number; u1: number; from: Layout; to: Layout; stagger: number; lift: number };
 const L = {
   burst: burst(), bed: bed(DEFAULT_BED), x: table("x"), u: table("u"), trapec: table("trapec"), payak: table("payak"),
-  fence: fence(), structure: structure(), stairs: stairs(), portal: portal(),
+  fence: fence(), structure: structure(), stairs: stairs(), sign: sign(),
 };
 export const layouts = L;
 
-const { table: T, fence: F, structure: S, stairs: R, portal: P } = START;
+const { table: T, fence: F, pause: P, structure: S, stairs: R, sign: G } = START;
 const seg = (at: number, [a, b]: readonly [number, number], from: Layout, to: Layout, stagger: number, lift: number): Segment => ({ u0: at + a, u1: at + b, from, to, stagger, lift });
 
 export const SEGMENTS: Segment[] = [
@@ -24,7 +24,7 @@ export const SEGMENTS: Segment[] = [
   seg(F, BUILD.fence, "table", L.fence, 0.72, 0.5),
   seg(S, BUILD.structure, L.fence, L.structure, 0.6, 0.8),
   seg(R, BUILD.stairs, L.structure, L.stairs, 0.65, 0.5),
-  seg(P, BUILD.portal, L.stairs, L.portal, 0.5, 0.4),
+  seg(G, BUILD.sign, L.stairs, L.sign, 0.55, 0.9),
 ];
 
 export type Pose = { pos: Vector3; quat: Quaternion; len: number; s: number; heat: number };
@@ -70,16 +70,6 @@ function tablePose(i: number, u: number, out: Pose): Pose {
   return shaped(i, u, out, pick.shape, pick.t, from[i]);
 }
 
-/** Финалната рамка следва формата на екрана: широка на компютър, изправена на телефон */
-let aspectNow = 0;
-export function setAspect(aspect: number) {
-  if (Math.abs(aspect - aspectNow) < 0.004) return;
-  aspectNow = aspect;
-  const h = PORTAL.dist * Math.tan(MathUtils.degToRad(PORTAL.fov / 2)), tall = aspect < 0.85;
-  L.portal = portal(h * aspect * (tall ? 0.9 : 0.93), h * (tall ? 0.8 : 0.84), PORTAL.y);
-  SEGMENTS[SEGMENTS.length - 1].to = L.portal;
-}
-
 export function profileAt(i: number, u: number, out: Pose): Pose {
   let k = 0; while (k < SEGMENTS.length - 1 && u >= SEGMENTS[k + 1].u0) k++;
   const g = SEGMENTS[k];
@@ -105,63 +95,70 @@ export function landsAt(k: number, order: number) {
 /** shift мести изделието в кадъра (дял от ширината и височината), за да остане място за текста */
 export type CamKey = { u: number; pos: V3; look: V3; fov: number; shift?: [number, number] };
 
-/** Финал: камерата гледа право в първата рамка */
-const PORTAL = { y: 1.25, dist: 3.4, fov: 40 };
-
+/** Компютър. В чертежа обективът е дълъг, почти аксонометрия; щом стане стомана, се отваря като в кино. */
 export const CAMERA: CamKey[] = [
-  { u: 0, pos: [0.2, 1.0, 3.5], look: [0, 0.75, 0], fov: 46, shift: [0.04, 0] },
-  { u: 1.35, pos: [2.75, 1.5, 2.95], look: [0, 0.34, 0], fov: 36, shift: [0.17, 0.05] },
-  { u: 1.9, pos: [1.7, 1.35, 3.7], look: [0, 0.34, 0], fov: 35, shift: [0.17, 0.05] },
-  { u: 2.32, pos: [-0.42, 0.72, 1.72], look: [-0.76, 0.385, 1.02], fov: 26, shift: [0.05, 0.02] },
-  { u: 2.52, pos: [-0.46, 0.7, 1.7], look: [-0.76, 0.385, 1.02], fov: 26, shift: [0.05, 0.02] },
-  { u: 3.0, pos: [-2.75, 1.65, 3.75], look: [0, 0.36, 0], fov: 36, shift: [0.17, 0.04] },
-  { u: 3.5, pos: [-2.95, 1.6, 3.55], look: [0, 0.36, 0], fov: 36, shift: [0.17, 0.04] },
-  { u: T + 0.45, pos: [-2.95, 1.7, 4.1], look: [0, 0.38, 0], fov: 36, shift: [0.19, 0.05] },
-  { u: T + 1, pos: [-2.3, 1.3, 3.2], look: [0, 0.4, 0], fov: 36, shift: [0.2, 0.06] },
-  { u: T + 2.8, pos: [2.2, 1.2, 3.3], look: [0, 0.4, 0], fov: 36, shift: [0.2, 0.06] },
-  { u: T + 3.5, pos: [2.5, 1.2, 3.1], look: [0, 0.4, 0], fov: 36, shift: [0.2, 0.06] },
-  { u: F + 0.55, pos: [3.4, 1.3, 3.2], look: [1.6, 0.8, 0], fov: 38, shift: [0.16, 0.02] },
-  { u: F + 1.35, pos: [2.2, 1.25, 4.1], look: [-0.1, 0.78, 0], fov: 38, shift: [0.19, 0.03] },
-  { u: F + 2.1, pos: [3.8, 1.4, 5.5], look: [0.2, 0.75, 0], fov: 36, shift: [0.2, 0.05] },
-  { u: F + 2.95, pos: [4.3, 1.45, 5.3], look: [0.3, 0.75, 0], fov: 36, shift: [0.2, 0.05] },
-  { u: S + 1.6, pos: [7.9, 2.7, 10.7], look: [0, 1.0, 0], fov: 36, shift: [0.21, 0.08] },
-  { u: S + 2.35, pos: [5.4, 1.9, 11.9], look: [0, 1.05, 0], fov: 36, shift: [0.215, 0.08] },
-  { u: S + 3.2, pos: [4.6, 1.8, 11.9], look: [0, 1.05, 0], fov: 36, shift: [0.2, 0.07] },
-  { u: R + 0.95, pos: [-4.4, 1.6, 3.7], look: [0, 1.05, 0], fov: 40, shift: [0.18, 0.03] },
-  { u: R + 1.4, pos: [-3.3, 1.7, 0.7], look: [0.3, 1.45, 0], fov: 44, shift: [0.16, 0] },
-  { u: R + 2.15, pos: [-1.1, 2.55, 0], look: [1.9, 2.5, 0], fov: 50, shift: [0.16, 0] },
-  { u: R + 3.05, pos: [-0.9, 2.65, 0], look: [2.0, 2.6, 0], fov: 50, shift: [0.16, 0] },
-  { u: P + 1.05, pos: [0, PORTAL.y, PORTAL.dist + 0.25], look: [0, PORTAL.y, -2], fov: PORTAL.fov },
-  { u: P + 2.1, pos: [0, PORTAL.y, PORTAL.dist], look: [0, PORTAL.y, -2], fov: PORTAL.fov },
+  { u: 0, pos: [0.8, 1.7, 9.4], look: [0, 0.75, 0], fov: 22, shift: [0.06, 0] },
+  { u: 1.3, pos: [4.9, 3.0, 6.4], look: [0, 0.42, 0], fov: 19, shift: [0.14, 0.09] },
+  { u: 1.75, pos: [4.5, 2.7, 6.6], look: [0, 0.42, 0], fov: 19, shift: [0.14, 0.09] },
+  { u: 2.55, pos: [2.5, 1.35, 4.3], look: [0, 0.42, 0], fov: 29, shift: [0.14, 0.04] },
+  { u: 2.95, pos: [-0.42, 0.72, 1.72], look: [-0.76, 0.385, 1.02], fov: 26, shift: [0.06, 0.02] },
+  { u: 3.38, pos: [-0.47, 0.7, 1.7], look: [-0.76, 0.385, 1.02], fov: 26, shift: [0.06, 0.02] },
+  { u: 3.85, pos: [-2.7, 1.2, 3.9], look: [0, 0.5, -0.3], fov: 34, shift: [0.15, 0.05] },
+  { u: 4.4, pos: [-3.0, 1.15, 3.7], look: [0, 0.5, -0.3], fov: 34, shift: [0.15, 0.05] },
+  { u: T + 0.5, pos: [-2.2, 1.35, 4.2], look: [0, 0.6, 0], fov: 34, shift: [0.13, 0.04] },
+  { u: T + 1.1, pos: [-1.5, 1.2, 4.2], look: [0, 0.78, 0], fov: 32, shift: [0.13, 0.03] },
+  { u: T + 2.7, pos: [1.7, 1.12, 4.0], look: [0, 0.78, 0], fov: 32, shift: [0.13, 0.03] },
+  { u: F - 0.1, pos: [2.3, 1.12, 3.8], look: [0.2, 0.76, 0], fov: 32, shift: [0.13, 0.03] },
+  { u: F + 0.6, pos: [3.7, 1.0, 2.5], look: [1.3, 0.8, 0], fov: 38, shift: [0.12, 0.02] },
+  { u: F + 1.4, pos: [2.6, 1.1, 4.4], look: [0, 0.85, 0], fov: 36, shift: [0.17, 0.05] },
+  { u: F + 1.9, pos: [3.4, 1.35, 5.8], look: [0.1, 0.85, 0], fov: 34, shift: [0.17, 0.06] },
+  { u: P, pos: [3.9, 1.4, 5.6], look: [0.1, 0.85, 0], fov: 34, shift: [0.17, 0.05] },
+  { u: P + 2.9, pos: [4.6, 1.6, 6.2], look: [0.1, 0.85, 0], fov: 34, shift: [0.14, 0.03] },
+  { u: S + 1.25, pos: [7.6, 2.3, 10.4], look: [0, 1.15, 0], fov: 35, shift: [0.18, 0.08] },
+  { u: S + 1.9, pos: [5.4, 1.55, 11.3], look: [0, 1.2, 0], fov: 35, shift: [0.18, 0.08] },
+  { u: S + 2.6, pos: [4.2, 1.5, 11.3], look: [0, 1.2, 0], fov: 35, shift: [0.17, 0.07] },
+  { u: R + 0.85, pos: [-4.5, 1.45, 4.0], look: [0, 1.1, 0], fov: 40, shift: [0.17, 0.03] },
+  { u: R + 1.6, pos: [-4.7, 1.55, 2.9], look: [0, 1.2, 0], fov: 41, shift: [0.17, 0.02] },
+  { u: R + 1.95, pos: [-3.3, 1.75, 0.7], look: [0.3, 1.5, 0], fov: 45, shift: [0.15, 0] },
+  { u: R + 2.45, pos: [-1.1, 2.55, 0], look: [1.9, 2.55, 0], fov: 50, shift: [0.12, 0] },
+  { u: R + 2.8, pos: [0.55, 3.25, 0], look: [2.7, 3.25, 0], fov: 50, shift: [0.05, 0] },
+  { u: R + 3.22, pos: [2.2, 3.3, 0], look: [4, 3.3, 0], fov: 50, shift: [0, 0] },
+  { u: G, pos: [2.6, 1.9, 7.2], look: [0, 0.8, 0], fov: 32, shift: [0, -0.1] },
+  { u: G + 1.05, pos: [0.25, 1.0, 6.3], look: [0, 0.8, 0], fov: 32, shift: [0, -0.17] },
+  { u: G + 2.2, pos: [0, 0.95, 6.0], look: [0, 0.8, 0], fov: 32, shift: [0, -0.17] },
 ];
 
 /** Телефон: собствена камера, изделието стои в средата, текстът е под него */
 export const CAMERA_PORTRAIT: CamKey[] = [
-  { u: 0, pos: [0.1, 1.1, 4.4], look: [0, 0.7, 0], fov: 52, shift: [0, -0.06] },
-  { u: 1.35, pos: [5.6, 3.9, 6.7], look: [0, 0.3, 0], fov: 38, shift: [0, 0] },
-  { u: 1.9, pos: [3.9, 3.6, 7.8], look: [0, 0.3, 0], fov: 38, shift: [0, 0] },
-  { u: 2.32, pos: [-0.36, 0.86, 2.02], look: [-0.7, 0.36, 1.02], fov: 36, shift: [0, -0.07] },
-  { u: 2.52, pos: [-0.4, 0.84, 2.0], look: [-0.7, 0.36, 1.02], fov: 36, shift: [0, -0.07] },
-  { u: 3.0, pos: [-5.1, 3.5, 7.3], look: [0, 0.3, 0], fov: 38, shift: [0, -0.1] },
-  { u: 3.5, pos: [-5.3, 3.4, 7.1], look: [0, 0.3, 0], fov: 38, shift: [0, -0.1] },
-  { u: T + 0.45, pos: [-5.3, 3.1, 7.5], look: [0, 0.36, 0], fov: 36, shift: [0.01, -0.06] },
-  { u: T + 1, pos: [-4.7, 2.4, 6.2], look: [0, 0.4, 0], fov: 34, shift: [0.03, -0.02] },
-  { u: T + 1.9, pos: [-0.2, 2.5, 7.4], look: [0, 0.4, 0], fov: 34, shift: [0, -0.02] },
-  { u: T + 2.8, pos: [4.5, 2.2, 6.2], look: [0, 0.4, 0], fov: 34, shift: [-0.02, -0.02] },
-  { u: T + 3.5, pos: [4.9, 2.2, 5.9], look: [0, 0.4, 0], fov: 34, shift: [-0.02, -0.08] },
-  { u: F + 0.55, pos: [4.2, 1.7, 4.2], look: [1.5, 0.8, 0], fov: 40 },
-  { u: F + 1.35, pos: [4.6, 1.9, 4.6], look: [0.2, 0.8, 0], fov: 40, shift: [0, -0.03] },
-  { u: F + 2.1, pos: [8.4, 2.6, 6.2], look: [0.45, 0.8, 0], fov: 34, shift: [0, -0.04] },
-  { u: F + 2.95, pos: [8.8, 2.6, 5.9], look: [0.45, 0.8, 0], fov: 34, shift: [0, -0.08] },
-  { u: S + 1.6, pos: [14.4, 5.4, 16.8], look: [0, 1.2, 0], fov: 34, shift: [0, -0.03] },
-  { u: S + 2.35, pos: [17.4, 5.0, 13.9], look: [0, 1.2, 0], fov: 34, shift: [-0.02, -0.03] },
-  { u: S + 3.2, pos: [18.0, 5.0, 13.3], look: [0, 1.2, 0], fov: 34, shift: [-0.02, -0.07] },
-  { u: R + 0.95, pos: [-8.2, 3.1, 7.0], look: [0.4, 1.35, 0], fov: 36, shift: [0.03, -0.02] },
-  { u: R + 1.4, pos: [-4.6, 2.0, 1.0], look: [0.3, 1.3, 0], fov: 46, shift: [0, -0.04] },
-  { u: R + 2.15, pos: [-1.6, 2.6, 0], look: [1.8, 2.35, 0], fov: 58, shift: [0, -0.06] },
-  { u: R + 3.05, pos: [-1.4, 2.7, 0], look: [1.9, 2.45, 0], fov: 58, shift: [0, -0.08] },
-  { u: P + 1.05, pos: [0, PORTAL.y, PORTAL.dist + 0.25], look: [0, PORTAL.y, -2], fov: PORTAL.fov, shift: [0, -0.02] },
-  { u: P + 2.1, pos: [0, PORTAL.y, PORTAL.dist], look: [0, PORTAL.y, -2], fov: PORTAL.fov, shift: [0, -0.02] },
+  { u: 0, pos: [0.6, 2.0, 12], look: [0, 0.7, 0], fov: 26, shift: [0, -0.04] },
+  { u: 1.3, pos: [6.6, 4.9, 8.6], look: [0, 0.36, 0], fov: 25, shift: [0, -0.03] },
+  { u: 1.75, pos: [6.2, 4.6, 8.9], look: [0, 0.36, 0], fov: 25, shift: [0, -0.03] },
+  { u: 2.55, pos: [4.2, 2.9, 7.6], look: [0, 0.4, 0], fov: 34, shift: [0, -0.04] },
+  { u: 2.95, pos: [-0.36, 0.86, 2.02], look: [-0.7, 0.36, 1.02], fov: 36, shift: [0, -0.07] },
+  { u: 3.38, pos: [-0.42, 0.84, 2.0], look: [-0.7, 0.36, 1.02], fov: 36, shift: [0, -0.07] },
+  { u: 3.85, pos: [-4.4, 2.2, 7.2], look: [0, 0.6, -0.3], fov: 37, shift: [0, -0.1] },
+  { u: 4.4, pos: [-4.7, 2.1, 7.0], look: [0, 0.6, -0.3], fov: 37, shift: [0, -0.1] },
+  { u: T + 0.5, pos: [-3.6, 2.0, 7.4], look: [0, 0.7, 0], fov: 34, shift: [0, -0.06] },
+  { u: T + 1.1, pos: [-2.9, 1.75, 6.9], look: [0, 0.8, 0], fov: 36, shift: [0, -0.17] },
+  { u: T + 2.7, pos: [3.1, 1.7, 6.7], look: [0, 0.8, 0], fov: 36, shift: [0, -0.17] },
+  { u: F - 0.1, pos: [3.8, 1.7, 6.4], look: [0.2, 0.8, 0], fov: 36, shift: [0, -0.15] },
+  { u: F + 0.6, pos: [4.2, 1.5, 4.2], look: [1.4, 0.8, 0], fov: 40, shift: [0, -0.03] },
+  { u: F + 1.4, pos: [4.6, 1.7, 5.2], look: [0.3, 0.85, 0], fov: 40, shift: [0, -0.04] },
+  { u: F + 1.9, pos: [7.8, 2.3, 6.8], look: [0.45, 0.85, 0], fov: 35, shift: [0, -0.1] },
+  { u: P, pos: [8.2, 2.3, 6.5], look: [0.45, 0.85, 0], fov: 35, shift: [0, -0.11] },
+  { u: P + 2.9, pos: [8.6, 2.4, 6.6], look: [0.45, 0.85, 0], fov: 36, shift: [0, -0.15] },
+  { u: S + 1.25, pos: [14.4, 5.0, 16.8], look: [0, 1.4, 0], fov: 36, shift: [0, -0.1] },
+  { u: S + 1.9, pos: [17.0, 4.4, 14.2], look: [0, 1.4, 0], fov: 36, shift: [0, -0.1] },
+  { u: S + 2.6, pos: [17.8, 4.2, 13.2], look: [0, 1.4, 0], fov: 36, shift: [0, -0.09] },
+  { u: R + 0.85, pos: [-8.0, 2.9, 7.2], look: [0.4, 1.4, 0], fov: 40, shift: [0.02, -0.13] },
+  { u: R + 1.6, pos: [-8.6, 3.0, 5.6], look: [0.4, 1.4, 0], fov: 40, shift: [0.01, -0.14] },
+  { u: R + 1.95, pos: [-4.8, 2.1, 1.1], look: [0.3, 1.5, 0], fov: 48, shift: [0, -0.04] },
+  { u: R + 2.45, pos: [-1.5, 2.6, 0], look: [1.8, 2.5, 0], fov: 58, shift: [0, -0.03] },
+  { u: R + 2.8, pos: [0.4, 3.2, 0], look: [2.7, 3.2, 0], fov: 58, shift: [0, -0.02] },
+  { u: R + 3.22, pos: [2.2, 3.3, 0], look: [4, 3.3, 0], fov: 58, shift: [0, 0] },
+  { u: G, pos: [3.0, 2.2, 13.5], look: [0, 0.8, 0], fov: 34, shift: [0, -0.14] },
+  { u: G + 1.05, pos: [0.4, 1.4, 11.6], look: [0, 0.8, 0], fov: 34, shift: [0, -0.2] },
+  { u: G + 2.2, pos: [0, 1.3, 11.2], look: [0, 0.8, 0], fov: 34, shift: [0, -0.2] },
 ];
 
 /** Кубична интерполация (Hermite): камерата не спира на ключовите кадри */

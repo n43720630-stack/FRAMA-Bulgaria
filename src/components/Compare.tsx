@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { BEFORE_AFTER, DRAWING, HAS_BEFORE_AFTER } from "@/data/projects";
+import { BEFORE_AFTER, HAS_BEFORE_AFTER } from "@/data/projects";
 import { asset } from "@/lib/site";
 
-/** Плъзгач със заваръчен шев: чертеж и готово изделие, а щом има снимки, и преди и след. */
+/** „Преди и след“: плъзгач със заваръчен шев. Появява се, щом има снимки. */
 function Slider({ id, title, note, names, before, after }: { id: string; title: string; note?: string; names: [string, string]; before: { src?: string; alt: string }; after: { src?: string; alt: string } }) {
   const [v, setV] = useState(50), frame = useRef<HTMLDivElement>(null), touched = useRef(false);
   /* при първата поява шевът се размърдва сам, за да се види, че се дърпа */
@@ -35,5 +35,4 @@ function Slider({ id, title, note, names, before, after }: { id: string; title: 
     </section>
   );
 }
-export const DrawingSlider = () => <Slider id="chertezh" title="От чертеж до изделие" names={["Чертеж", "Изделие"]} before={DRAWING.before} after={DRAWING.after} />;
 export const BeforeAfter = () => (HAS_BEFORE_AFTER ? <Slider id="predi-sled" title="Преди и след" note={BEFORE_AFTER.title} names={["Преди", "След"]} before={BEFORE_AFTER.before} after={BEFORE_AFTER.after} /> : null);

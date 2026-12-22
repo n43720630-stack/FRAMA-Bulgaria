@@ -1,22 +1,22 @@
 import type { ServiceId } from "./services";
 
 /** Отделна страница за всяка услуга. [Скобите] чакат потвърждение от фирмата. */
-export type ServicePage = { slug: string; id: ServiceId; title: string; description: string; h1: string; lead: string; image: { src: string; alt: string }; dark?: boolean; body: string[]; tell: string[]; scene?: string };
+export type ServicePage = { slug: string; id: ServiceId; title: string; description: string; h1: string; lead: string; image: { src: string; small?: string; alt: string }; dark?: boolean; body: string[]; tell: string[]; scene?: string };
 
 export const SERVICE_PAGES: ServicePage[] = [
   {
     slug: "zavarachni-uslugi", id: "zavarachni-uslugi", dark: true,
     title: "Заваръчни услуги в София | FRAMA", description: "Заваряване на стоманени детайли, рамки и конструкции в София. Обадете се: 0877 754 211.",
     h1: "Заваръчни услуги в София", lead: "Заваряваме стоманени детайли, рамки и конструкции по Ваш размер, скица или образец.",
-    image: { src: "/media/h1/desktop/001.webp", alt: "Заваръчен шев с цветове от нагряване, отблизо" },
+    image: { src: "/media/h1/desktop/001.webp", small: "/media/h1/phone/001.webp", alt: "Заваръчен шев с цветове от нагряване, отблизо" },
     body: ["[Методи: МИГ/МАГ, ВИГ, електрожен. Чакат потвърждение.]", "[Работа на място при клиента. Чака потвърждение.]"],
     tell: ["Какво трябва да се завари", "Вид и дебелина на метала, ако ги знаете", "Къде се намира изделието"],
   },
   {
-    slug: "legla", id: "legla", scene: "legla",
+    slug: "legla", id: "legla", dark: true, scene: "legla",
     title: "Стоманени рамки за легла по поръчка, София | FRAMA", description: "Метални рамки за легла по размерите на Вашия матрак. Избирате ширина, дължина, височина, табла и цвят. София, 0877 754 211.",
     h1: "Стоманени рамки за легла по поръчка", lead: "Рамка по размерите на Вашия матрак и Вашата стая. Вие избирате таблата и цвета.",
-    image: { src: "/media/static/leglo.webp", alt: "3D модел на стоманена рамка за легло с размери" },
+    image: { src: "/media/static/leglo.webp", alt: "3D модел на стоманена рамка за легло в стая с прозорец" },
     body: ["Всяка рамка се изработва по поръчка."],
     tell: ["Размерите на матрака", "Желаната височина", "Таблата и цвета, които харесвате"],
   },
@@ -24,7 +24,7 @@ export const SERVICE_PAGES: ServicePage[] = [
     slug: "masi-i-stolove", id: "masi-stolove", dark: true, scene: "masi",
     title: "Метални крака за маси и столове, София | FRAMA", description: "Крака за маси и столове по поръчка: X, U, трапец и паяк, по размера на Вашия плот. София, 0877 754 211.",
     h1: "Метални крака за маси и столове", lead: "Крака по размера на Вашия плот. Форми X, U, трапец и паяк, или Ваша скица.",
-    image: { src: "/media/static/masa.webp", alt: "3D модел на маса с метални крака във форма X" },
+    image: { src: "/media/static/masa.webp", alt: "3D модел на маса с метални крака във форма X под лампа" },
     body: ["Вижте четирите форми в 3D и изберете тази, която Ви харесва."],
     tell: ["Размерите и дебелината на плота", "Формата на краката", "Желаната височина на масата"],
   },

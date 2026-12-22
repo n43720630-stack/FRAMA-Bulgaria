@@ -7,7 +7,7 @@ import { Header } from "./Header";
 export function Shell({ children }: { children: ReactNode }) {
   useEffect(() => {
     const root = document.documentElement;
-    const tone = () => { const e = document.elementsFromPoint(8, 60).find((n) => n.closest("main > *"))?.closest("main > *"); root.dataset.tone = e?.matches("[data-dark]") ? "dark" : "light"; root.toggleAttribute("data-end", window.scrollY > 24); };
+    const tone = () => { const e = document.elementsFromPoint(8, 60).find((n) => n.closest("main > *"))?.closest("main > *"); root.dataset.tone = root.dataset.toneR = e?.matches("[data-dark]") ? "dark" : "light"; root.toggleAttribute("data-end", window.scrollY > 24); };
     tone(); window.addEventListener("scroll", tone, { passive: true }); window.addEventListener("resize", tone);
     return () => { window.removeEventListener("scroll", tone); window.removeEventListener("resize", tone); root.removeAttribute("data-end"); };
   }, []);

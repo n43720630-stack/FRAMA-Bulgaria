@@ -5,7 +5,8 @@ import { Projects } from "@/components/Projects";
 import { Schema } from "@/components/Schema";
 import { Shell } from "@/components/Shell";
 import { SERVICE_PAGES } from "@/data/service-pages";
-import { href, ready, SHARE, SITE, still } from "@/lib/site";
+import { Still } from "@/components/Still";
+import { href, ready, SHARE, SITE } from "@/lib/site";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => SERVICE_PAGES.map((p) => ({ usluga: p.slug }));
@@ -22,13 +23,13 @@ export default async function ServicePage({ params }: Props) {
   if (!p) notFound();
   return (
     <Shell>
-      <section className="lead" data-dark={p.dark || undefined} data-photo={p.slug === "zavarachni-uslugi" || undefined}>
+      <section className="lead" data-dark={p.dark || undefined} data-photo>
         <div>
           <h1>{p.h1}</h1>
           <p>{p.lead}</p>
           <a href={SITE.tel} className="btn btn-tone call-desk mt-8">Обадете се</a>
         </div>
-        <img {...still(p.image.src)} alt={p.image.alt} width={1560} height={990} fetchPriority="high" />
+        <Still {...p.image} eager />
       </section>
       <section className="need">
         <h2>Какво да ни кажете</h2>

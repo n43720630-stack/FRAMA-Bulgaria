@@ -20,7 +20,7 @@ export function Stage() {
     if (!isFullMotion()) return;
     const start = () => setGo(true);
     const off = onScroll(() => scroll.page > 0 && start());
-    const idle = () => setTimeout(start, 900);
+    const idle = () => setTimeout(start, 300);
     let t: ReturnType<typeof setTimeout> | undefined;
     const onLoad = () => { t = idle(); };
     if (document.readyState === "complete") onLoad(); else window.addEventListener("load", onLoad, { once: true });

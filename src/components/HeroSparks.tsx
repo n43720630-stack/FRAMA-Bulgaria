@@ -17,6 +17,9 @@ export function HeroSparks() {
       const tall = isPortrait(), [ax, ay] = tall ? [0.573, 0.341] : [0.659, 0.225], iw = tall ? 720 : 1600, ih = tall ? 1280 : 900, s = Math.max(W / iw, H / ih), t = full ? smooth(0, 1, scroll.hero / 0.96) : 0;
       return { x: (W - iw * s) / 2 + (ax + (0.5 - ax) * t) * iw * s, y: (H - ih * s) / 2 + (ay + (0.42 - ay) * t) * ih * s };
     };
+    /* заглавието взима светлината си от същото място */
+    const title = document.querySelector<HTMLElement>(".hero h1");
+    const lit = () => { if (!title) return; const r = title.getBoundingClientRect(), o = c.getBoundingClientRect(), p = arc(); title.style.setProperty("--ax", `${(p.x + o.left - r.left).toFixed(0)}px`); title.style.setProperty("--ay", `${(p.y + o.top - r.top).toFixed(0)}px`); };
     const spray = (x: number, y: number, n: number, power: number) => {
       for (let i = 0; i < n && sparks.length < 420; i++) {
         const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.7, v = power * (0.35 + Math.random() ** 2 * 1.3);
@@ -53,9 +56,10 @@ export function HeroSparks() {
     const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
     const back = () => { if (!full || scroll.hero < 0.6) wake(); };
     const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) back(); });
-    size(); wake(); io.observe(c);
-    window.addEventListener("resize", size); window.addEventListener("scroll", back, { passive: true });
-    return () => { cancelAnimationFrame(raf); io.disconnect(); window.removeEventListener("resize", size); window.removeEventListener("scroll", back); };
+    const fit = () => { size(); if (!full || scroll.hero < 0.02) lit(); };
+    fit(); wake(); io.observe(c);
+    window.addEventListener("resize", fit); window.addEventListener("scroll", back, { passive: true });
+    return () => { cancelAnimationFrame(raf); io.disconnect(); window.removeEventListener("resize", fit); window.removeEventListener("scroll", back); };
   }, []);
 
   return <canvas ref={ref} className="hero-sparks" aria-hidden="true" />;
