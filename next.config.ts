@@ -5,6 +5,8 @@ const pages = process.env.PAGES === "1", preview = process.env.PREVIEW === "1" |
 
 const config: NextConfig = {
   reactStrictMode: true,
+  /* scripts/zip.sh: всяка страница е папка с index.html, така сайтът тръгва на всеки хостинг без настройки */
+  trailingSlash: process.env.NEXT_PUBLIC_SLASH === "1",
   ...(preview ? {} : {
     async headers() {
       return [

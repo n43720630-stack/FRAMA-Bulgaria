@@ -7,8 +7,10 @@ export const SITE = {
 /** Папка, в която стои сайтът: празно на собствен домейн, "/FRAMA-Bulgaria" в GitHub Pages, "." в копието за преглед */
 const BASE = process.env.NEXT_PUBLIC_BASE ?? "";
 export const asset = (path: string) => `${BASE}${path}`;
+/** За качване на какъвто и да е хостинг всяка страница е папка с index.html, затова адресът завършва с „/“ */
+export const route = (path: string) => (process.env.NEXT_PUBLIC_SLASH === "1" && path !== "/" ? `${path}/` : path);
 /** Връзка към друга страница. В копието за преглед страниците са отделни .html файлове. */
-export const href = (path: string) => (BASE === "." ? (path === "/" ? "./index.html" : `.${path}.html`) : BASE + path);
+export const href = (path: string) => (BASE === "." ? (path === "/" ? "./index.html" : `.${path}.html`) : BASE + route(path));
 /** Чернова: показва заместителите за снимки и текстовете в [скоби]. На пуснатия сайт ги няма. */
 export const DRAFT = process.env.NEXT_PUBLIC_DRAFT === "1";
 export const ready = (text: string) => DRAFT || !text.includes("[");
