@@ -10,7 +10,7 @@ export function MotionRoot({ children }: { children: ReactNode }) {
   useEffect(() => onStaticFallback(() => {
     const flow = document.querySelector(".flow")?.getBoundingClientRect(), mid = window.innerHeight / 2;
     const here = SCENES.filter((s) => scroll.u > START[s.key]).pop();
-    place.current = flow && flow.top < mid && flow.bottom > mid ? "#proekti" : scroll.u > START.config && scroll.u < START.table ? "#konfigurator" : scroll.u >= START.portal ? "#zapitvane" : here ? `#${here.id}` : "";
+    place.current = flow && flow.top < mid && flow.bottom > mid ? "#proekti" : scroll.u >= START.portal ? "#kontakt" : here ? `#${here.id}` : "";
     scroll.stage = true; scroll.hero = scroll.u = 0;
     setRun((r) => r + 1);
   }), []);

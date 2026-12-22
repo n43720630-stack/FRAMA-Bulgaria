@@ -32,13 +32,13 @@ export function ScrollDriver() {
       scroll.track = all("[data-key]").map((e) => {
         const key = e.dataset.key as keyof typeof LEN;
         const len = key === "portal" ? END - START.portal : LEN[key];
-        return { top: top(e), px: key === "config" ? Math.max(e.offsetHeight - box.vh, box.vh * 0.6) : len * scroll.unit, from: START[key], len };
+        return { top: top(e), px: len * scroll.unit, from: START[key], len };
       });
-      const range = (e: HTMLElement, pad = 0) => ({ a: top(e) + pad, b: top(e) + e.offsetHeight, dark: e.matches("[data-dark], [data-pause], #nachalo, #zapitvane") });
+      const range = (e: HTMLElement, pad = 0) => ({ a: top(e) + pad, b: top(e) + e.offsetHeight, dark: e.matches("[data-dark], [data-pause], #nachalo, #kontakt") });
       cover = [...(pause ? [range(pause, full ? box.vh : 0)] : []), ...all(".flow > *").map((e) => range(e))];
       solid = cover.reduce<[number, number][]>((m, c) => { const l = m[m.length - 1]; if (l && c.a - l[1] < 2) l[1] = c.b; else m.push([c.a, c.b]); return m; }, []);
-      tones = full ? [] : all("#nachalo, .scene, .config, #zapitvane").map((e) => range(e));
-      box.contactY = top($("#zapitvane"));
+      tones = full ? [] : all("#nachalo, .scene, #kontakt").map((e) => range(e));
+      box.contactY = top($("#kontakt"));
       box.leave = pause ? top(pause) + pause.offsetHeight - box.vh : 1e9;
     };
     const apply = (s: ScrollTrigger) => {

@@ -3,7 +3,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { PROJECTS, type Project, type ProjectPhoto } from "@/data/projects";
 import { SERVICES, type ServiceId } from "@/data/services";
-import { isCalm } from "@/lib/scroll";
 import { asset } from "@/lib/site";
 
 function Picture({ photo, big }: { photo: ProjectPhoto; big?: boolean }) {
@@ -14,7 +13,7 @@ function Picture({ photo, big }: { photo: ProjectPhoto; big?: boolean }) {
 /** Плавен преход, когато браузърът го поддържа; иначе направо */
 const morph = (go: () => void) => {
   const d = document as Document & { startViewTransition?: (f: () => void) => unknown };
-  if (d.startViewTransition && !isCalm()) d.startViewTransition(() => flushSync(go)); else go();
+  if (d.startViewTransition) d.startViewTransition(() => flushSync(go)); else go();
 };
 
 /** Проекти: филтър по услуга, лек 3D наклон с мишката, снимка на цял екран */

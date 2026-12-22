@@ -3,15 +3,12 @@ export const SITE = {
   city: "София",
   phone: "0877\u00a0754\u00a0211",
   tel: "tel:+359877754211",
-  viber: "viber://chat?number=%2B359877754211",
 };
 /** Папка, в която стои сайтът: празно на собствен домейн, "/FRAMA-Bulgaria" в GitHub Pages, "." в копието за преглед */
 const BASE = process.env.NEXT_PUBLIC_BASE ?? "";
 export const asset = (path: string) => `${BASE}${path}`;
 /** Връзка към друга страница. В копието за преглед страниците са отделни .html файлове. */
 export const href = (path: string) => (BASE === "." ? (path === "/" ? "./index.html" : `.${path}.html`) : BASE + path);
-/** true = сайтът няма сървър и формата не може да праща имейл: посетителят праща съобщението сам */
-export const NO_SERVER = !!process.env.NEXT_PUBLIC_NO_SERVER;
 /** Чернова: показва заместителите за снимки и текстовете в [скоби]. На пуснатия сайт ги няма. */
 export const DRAFT = process.env.NEXT_PUBLIC_DRAFT === "1";
 export const ready = (text: string) => DRAFT || !text.includes("[");

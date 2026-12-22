@@ -1,7 +1,6 @@
 import { Fragment } from "react";
 import { CallBar } from "@/components/CallBar";
 import { BeforeAfter, DrawingSlider } from "@/components/Compare";
-import { Configurator } from "@/components/Configurator";
 import { Contact } from "@/components/Contact";
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
@@ -30,7 +29,6 @@ export default function Home() {
           <Fragment key={s.id}>
             {s.key === "structure" && <Pause />}
             <Scene scene={s} />
-            {s.key === "bed" && <Configurator />}
           </Fragment>
         ))}
         <div className="flow">

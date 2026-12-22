@@ -4,7 +4,7 @@ import { SCENES } from "@/data/scenes";
 import { smooth } from "@/lib/scroll";
 
 /** Дължина на всяка сцена в единици u (1 = един екран на компютър, около 0,7 на телефон). */
-export const LEN = { bed: 3.75, config: 1, table: 3.7, fence: 2.95, pause: 1.6, structure: 3.2, stairs: 3.05, portal: 1.1 } as const;
+export const LEN = { bed: 3.75, table: 3.7, fence: 2.95, pause: 1.6, structure: 3.2, stairs: 3.05, portal: 1.1 } as const;
 type Key = keyof typeof LEN;
 
 /** Начало на всяка сцена: сборът от предишните */
@@ -26,12 +26,6 @@ export const BUILD = { table: [0.05, 1.05], fence: [0.05, 1.55], structure: [0.4
 /** Кога масата минава през четирите форми при скрол */
 export const SHAPE_AT = [1.4, 1.85, 2.3] as const;
 
-/** 0 = показното легло от сцената, 1 = леглото от конфигуратора */
-export const own = (u: number) => smooth(WIPE.bed[1] + 0.1, WIPE.bed[3], u);
-
-/** Конфигураторът: боята се появява с него и изчезва, когато леглото се разглоби */
-export const paintAt = (u: number) => own(u) * (1 - smooth(START.table + 0.05, START.table + 0.6, u));
-
 /** 0 = светла секция, 1 = тъмна */
 export function darkAt(u: number) {
   const { table: T, fence: F, stairs: R } = START;
@@ -40,8 +34,8 @@ export function darkAt(u: number) {
 
 /** Колко може да се завърти моделът с мишка или пръст, в радиани */
 export function spinLimit(u: number) {
-  const { config: C, table: T, fence: F, structure: S, stairs: R } = START, zone = (a: number, b: number, max: number) => max * smooth(a, a + 0.15, u) * (1 - smooth(b - 0.15, b, u));
-  return zone(1.25, 2.2, 1.5) + zone(2.2, 2.8, 0.35) + zone(2.8, C, 1.5) + zone(C, T + 0.05, 1.5) + zone(T + 0.95, F, 1.5) + zone(F + 1.5, F + 3.6, 1.1) + zone(S + 1.6, R, 1.3) + zone(R + 0.7, R + 1.35, 0.5);
+  const { table: T, fence: F, structure: S, stairs: R } = START, zone = (a: number, b: number, max: number) => max * smooth(a, a + 0.15, u) * (1 - smooth(b - 0.15, b, u));
+  return zone(1.25, 2.2, 1.5) + zone(2.2, 2.8, 0.35) + zone(2.8, T + 0.05, 1.5) + zone(T + 0.95, F, 1.5) + zone(F + 1.5, F + 3.6, 1.1) + zone(S + 1.6, R, 1.3) + zone(R + 0.7, R + 1.35, 0.5);
 }
 
 /** Дял на снимката върху екрана: 0 няма, 1 стои */

@@ -3,15 +3,15 @@ import { useEffect, useRef, useState } from "react";
 import { PROJECTS } from "@/data/projects";
 import { SCENES } from "@/data/scenes";
 import { heatRgb } from "@/lib/heat";
-import { isCalm, onScroll, scroll } from "@/lib/scroll";
+import { onScroll, scroll } from "@/lib/scroll";
 
 const CHAPTERS = [
   { id: "nachalo", label: "Начало" },
-  ...SCENES.flatMap(({ id, label }) => (id === "legla" ? [{ id, label }, { id: "konfigurator", label: "Конфигуратор" }] : [{ id, label }])),
+  ...SCENES.map(({ id, label }) => ({ id, label })),
   { id: "chertezh", label: "От чертеж до изделие" },
   ...(PROJECTS.length ? [{ id: "proekti", label: "Проекти" }] : []),
   { id: "proces", label: "Как работим" },
-  { id: "zapitvane", label: "Запитване" },
+  { id: "kontakt", label: "Обадете се" },
 ];
 const STEP = 4.6;
 
@@ -23,7 +23,6 @@ export function Seam() {
   useEffect(() => {
     const c = canvas.current, g = c?.getContext("2d");
     if (!c || !g) return;
-    const still = isCalm();
     let W = 0, H = 0, k = 1, energy = 0.3, last = 0, raf = 0, prev = -1, points: number[] = [];
 
     const measure = () => {
@@ -72,7 +71,6 @@ export function Seam() {
     };
     const off = onScroll(() => {
       const d = Math.abs(scroll.page - prev); prev = scroll.page;
-      if (still) return draw();
       energy = Math.min(1, energy + d * 60);
       if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); }
     });

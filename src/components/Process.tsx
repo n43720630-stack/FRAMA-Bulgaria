@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { isCalm, onScroll } from "@/lib/scroll";
+import { onScroll } from "@/lib/scroll";
 
 const STEPS = [
-  { title: "Размери и идея", text: "Изпращате размери, снимка или скица. Каквото липсва, го уточняваме по телефона." },
-  { title: "Оферта", text: "Обаждаме се с въпросите си и Ви даваме цена за Вашето изделие." },
+  { title: "Размери и идея", text: "Обаждате се и ни казвате размерите и идеята си. Каквото липсва, го уточняваме заедно." },
+  { title: "Оферта", text: "Даваме Ви цена за Вашето изделие." },
   { title: "Изработка", text: "Режем, заваряваме и шлифоваме по уговорените размери." },
   { title: "Монтаж", text: "Уговаряме ден и поставяме готовото изделие на мястото му." },
 ];
@@ -15,7 +15,6 @@ export function Process() {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    if (isCalm()) { el.style.setProperty("--p", "1"); el.dataset.done = "4"; return; }
     let was = -1;
     const render = () => {
       const r = el.getBoundingClientRect(), H = window.innerHeight;

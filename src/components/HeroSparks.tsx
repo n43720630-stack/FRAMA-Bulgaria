@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { isCalm, isFullMotion, isPortrait, scroll, smooth } from "@/lib/scroll";
+import { isFullMotion, isPortrait, scroll, smooth } from "@/lib/scroll";
 
 type Spark = { x: number; y: number; vx: number; vy: number; age: number; life: number; w: number };
 
@@ -9,7 +9,6 @@ export function HeroSparks() {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (isCalm()) return;
     const c = ref.current!, g = c.getContext("2d")!, full = isFullMotion();
     let W = 0, H = 0, raf = 0, last = 0, due = 0, burst = 0, sparks: Spark[] = [], seen = true;
     const size = () => { const k = Math.min(window.devicePixelRatio || 1, 1.5); W = c.clientWidth; H = c.clientHeight; c.width = W * k; c.height = H * k; g.setTransform(k, 0, 0, k, 0, 0); };

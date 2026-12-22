@@ -2,13 +2,11 @@
 import { useEffect, useRef } from "react";
 import type { SceneDef } from "@/data/scenes";
 import { hasPhoto, scenePhotos } from "@/data/scene-photos";
-import { setInquiry } from "@/lib/inquiry";
 import { isFullMotion, onScroll, scroll, smooth, windowed, yOf } from "@/lib/scroll";
-import { still } from "@/lib/site";
+import { href, SITE, still } from "@/lib/site";
 import { LEN, START, WIPE } from "@/scene/timing";
-import { pick, scrollShape } from "@/scene/shape";
 import { Photo } from "./Photo";
-import { SHAPE_NAME, ShapePicker } from "./ShapePicker";
+import { ShapePicker } from "./ShapePicker";
 
 const NARROW = "(max-width: 819px) and (min-height: 501px), (max-width: 559px)"; /* същото условие като в globals.css */
 
@@ -68,7 +66,12 @@ export function Scene({ scene }: { scene: SceneDef }) {
     const u = scroll.u - start;
     if (isFullMotion() && !(u > a && u < b)) window.scrollTo({ top: yOf(start + (a + b) / 2) });
   };
-  const ask = () => setInquiry({ service: scene.service, note: scene.key === "table" ? `форма на краката: ${SHAPE_NAME[pick.shape ?? scrollShape(scroll.u)]}` : undefined });
+  const act = (
+    <div className="act">
+      <a href={SITE.tel} className="btn btn-tone call-desk">Обадете се</a>
+      {scene.more.map((m) => <a key={m.page} href={href(m.page)} className="more">{m.label}</a>)}
+    </div>
+  );
 
   const title = (
     <h2 id={`${scene.id}-h`} className="scene-title" aria-label={full}>
@@ -83,7 +86,7 @@ export function Scene({ scene }: { scene: SceneDef }) {
         <div>
           <h2 className="scene-title mb-6">{full}</h2>
           {scene.beats.map((b) => <div key={b.text} className="beat"><p>{b.shapes ? "Формите са X, U, трапец и паяк. Размерите са по Вашия плот." : b.text}</p></div>)}
-          <a href="#zapitvane" className="btn btn-tone mt-8" onClick={ask}>Искам подобно</a>
+          {act}
         </div>
         <img {...still(scene.still.src)} width={1560} height={990} loading="lazy" alt={scene.still.alt} />
         {photoOn && <Photo photo={scenePhotos[scene.photo]} className="aspect-[16/9] md:col-span-2" />}
@@ -101,7 +104,7 @@ export function Scene({ scene }: { scene: SceneDef }) {
             <div className="beat beat-last" data-last>
               <h3>{scene.last.title}</h3>
               <p>{scene.last.text}</p>
-              <a href="#zapitvane" className="btn btn-tone mt-7" onFocus={reveal(wipe[1] - 0.08, wipe[2])} onClick={ask}>Искам подобно</a>
+              <div onFocus={reveal(wipe[1] - 0.08, wipe[2])}>{act}</div>
             </div>
           </div>
         </div>

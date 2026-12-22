@@ -2,7 +2,7 @@
 import { useMemo, useRef, useImperativeHandle, type Ref } from "react";
 import * as THREE from "three";
 import { DEFAULT_BED } from "./layouts";
-import { BED, WIPE } from "./timing";
+import { BED } from "./timing";
 import { heatRgb } from "@/lib/heat";
 import { smooth } from "@/lib/scroll";
 import { joints } from "./Profiles";
@@ -48,8 +48,8 @@ export function WeldBead({ ref }: { ref: Ref<WeldHandle> }) {
       update(u) {
         const im = mesh.current, l = light.current;
         if (!im || !l) return;
-        /* шевът е за показното легло: преди конфигуратора се заглажда заедно с цвета по метала */
-        const keep = 1 - smooth(WIPE.bed[1] - 0.05, WIPE.bed[1] + 0.12, u);
+        /* шевът и цветът по метала се заглаждат, докато камерата се отдалечава */
+        const keep = 1 - smooth(2.66, 2.96, u);
         im.visible = u > a - 0.05 && keep > 0;
         const tip = ((u - a) / (b - a)) * pts.length;
         for (let i = 0; i < pts.length; i++) {

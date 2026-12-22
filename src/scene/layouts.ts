@@ -8,30 +8,25 @@ export const COUNT = 40;
 export type V3 = [number, number, number];
 export type Profile = { a: V3; b: V3; s: number; order: number };
 export type TableShape = "x" | "u" | "trapec" | "payak";
-export type Headboard = "gredi" | "vertikali" | "krast" | "bez";
-export type BedParams = { width: number; length: number; height: number; headboard: number; head?: Headboard };
+export type BedParams = { width: number; length: number; height: number; headboard: number };
 
 const p = (a: V3, b: V3, s: number, order = 0): Profile => ({ a, b, s, order });
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
 /**
  * Легло: 4 крака, 3 + 2 напречни, 2 страници, греда + 2 крачета, 2 ъгъла, 24 ламела.
- * Таблата взима профили от ламелите, затова броят остава 40 при всеки избор.
  */
-export function bed({ width: w, length: l, height: h, headboard, head = "gredi" }: BedParams): Profile[] {
-  const s = 0.05, x = w / 2, z = l / 2, foot = h + 0.18, low = head === "bez", top = low ? foot : headboard;
-  /** колко ламели отиват за таблата */
-  const taken = head === "vertikali" ? 7 : head === "krast" ? 2 : 0, slats = 24 - taken + (low ? 1 : 0);
+export function bed({ width: w, length: l, height: h, headboard: top }: BedParams): Profile[] {
+  const s = 0.05, x = w / 2, z = l / 2, foot = h + 0.18, slats = 24;
   const slat = (i: number) => {
     const zi = -z + 0.075 + (i * (l - 0.15)) / (slats - 1);
     return p([-x + 0.02, h + 0.015, zi], [x - 0.02, h + 0.015, zi], 0.03, 0.5 + (i / slats) * 0.5);
   };
-  const y0 = h + 0.025, y1 = top - s;
   return [
     p([-x, 0, -z], [-x, top, -z], s, 0), p([x, 0, -z], [x, top, -z], s, 0.03),
     p([-x, 0, z], [-x, foot, z], s, 0.06), p([x, 0, z], [x, foot, z], s, 0.09),
     p([-x, top - s / 2, -z], [x, top - s / 2, -z], s, 0.2),
-    head === "gredi" ? p([-x, headboard - 0.24, -z], [x, headboard - 0.24, -z], s, 0.24) : low ? slat(24) : p([-x, y0 + 0.1, -z], [x, y0 + 0.1, -z], 0.035, 0.24),
+    p([-x, top - 0.24, -z], [x, top - 0.24, -z], s, 0.24),
     p([-x, h, -z], [x, h, -z], s, 0.16),
     p([-x, foot - s / 2, z], [x, foot - s / 2, z], s, 0.28),
     p([-x, h, z], [x, h, z], s, 0.18),
@@ -40,12 +35,7 @@ export function bed({ width: w, length: l, height: h, headboard, head = "gredi" 
     p([0, 0, -0.4], [0, h - 0.04, -0.4], 0.04, 0.46), p([0, 0, 0.4], [0, h - 0.04, 0.4], 0.04, 0.48),
     p([-x + 0.04, h - 0.01, -z], [-x + 0.04, h - 0.01, z], 0.025, 0.44),
     p([x - 0.04, h - 0.01, -z], [x - 0.04, h - 0.01, z], 0.025, 0.46),
-    ...range(taken).map((i) => {
-      if (head === "krast") return i ? p([-x, y1, -z], [x, y0 + 0.12, -z], 0.03, 0.5) : p([-x, y0 + 0.12, -z], [x, y1, -z], 0.03, 0.5);
-      const xi = -x + ((i + 1) * w) / 8;
-      return p([xi, y0 + 0.1, -z], [xi, y1, -z], 0.025, 0.5);
-    }),
-    ...range(24 - taken).map(slat),
+    ...range(slats).map(slat),
   ];
 }
 
@@ -156,4 +146,4 @@ export function burst(): Profile[] {
   });
 }
 
-export const DEFAULT_BED: BedParams = { width: 1.6, length: 2, height: 0.3, headboard: 0.95, head: "gredi" };
+export const DEFAULT_BED: BedParams = { width: 1.6, length: 2, height: 0.3, headboard: 0.95 };

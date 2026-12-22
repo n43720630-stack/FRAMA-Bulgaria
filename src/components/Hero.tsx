@@ -22,10 +22,7 @@ export function Hero() {
           <p className="mt-6 max-w-[34ch] text-[19px] leading-snug text-mist md:text-[23px]">
             Легла, маси, огради, навеси и стълбища по поръчка. Заваръчни услуги в {SITE.city}.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#zapitvane" className="btn btn-white">Поискайте оферта</a>
-            <a href={SITE.tel} className="btn btn-line">Обадете се</a>
-          </div>
+          <a href={SITE.tel} className="btn btn-white call-desk mt-8 self-start">Обадете се</a>
           <CalmNote />
           <a href="#legla" className="cue" aria-label="Превъртете към първото изделие"><span>Превъртете</span><i aria-hidden="true" /></a>
         </div>

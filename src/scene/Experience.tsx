@@ -7,10 +7,9 @@ import { Profiles, type ProfilesHandle } from "./Profiles";
 import { WeldBead, type WeldHandle } from "./WeldBead";
 import { Boards, type BoardsHandle } from "./Boards";
 import { CAMERA, CAMERA_PORTRAIT, cameraAt, setAspect } from "./timeline";
-import { BED, BUILD, darkAt, paintAt, photoAt, spinLimit, START } from "./timing";
+import { BED, BUILD, darkAt, photoAt, spinLimit, START } from "./timing";
 import { loadSteel, steelMaps } from "./textures";
 import { DIM_COUNT, drawDimensions } from "./dimensions";
-import { cfg, COLORS } from "./bed-config";
 import { asset } from "@/lib/site";
 import { fallBackToStatic, onScroll, scroll, smooth } from "@/lib/scroll";
 
@@ -90,8 +89,6 @@ function Director({ stage, svg, light }: { stage: React.RefObject<HTMLDivElement
     /* при по-тесен прозорец ъгълът се отваря, за да не се реже изделието */
     const fit = portrait ? 1 : Math.max(1, 1.55 / aspect);
     cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(k.fov / 2)) * fit));
-    /* завъртян телефон: панелът на конфигуратора е по-широк, леглото се отдръпва от него */
-    if (!portrait && size.height < 500) { const c = smooth(START.config, START.config + 0.3, u) * (1 - smooth(START.table, START.table + 0.4, u)); k.shift[0] += 0.045 * c; cam.fov *= 1 + 0.17 * c; }
     cam.setViewOffset(size.width, size.height, -k.shift[0] * size.width, -k.shift[1] * size.height, size.width, size.height);
     cam.lookAt(k.look[0], k.look[1], k.look[2]);
     cam.updateMatrixWorld();
@@ -102,15 +99,10 @@ function Director({ stage, svg, light }: { stage: React.RefObject<HTMLDivElement
     bg.copy(FLASH).lerp(STEEL_BG, t).lerp(NIGHT, dark);
     fog.color.copy(bg);
     steelMaps.uRaw.value = 1 - smooth(0.7, BED.assembled + 0.1, u);
-    /* цветът от конфигуратора */
-    const [c0, c1] = [cfg.prev, cfg.color].map((id) => COLORS.find((c) => c.id === id)!), q = cfg.tint, on = paintAt(u);
-    const pa = c0.paint ?? c1.paint, pb = c1.paint ?? c0.paint;
-    if (pa && pb) steelMaps.uPaint.value.set(pa[0] + (pb[0] - pa[0]) * q, pa[1] + (pb[1] - pa[1]) * q, pa[2] + (pb[2] - pa[2]) * q);
-    steelMaps.uPaintK.value.set(on * ((c0.paint ? 1 - q : 0) + (c1.paint ? q : 0)), c0.rough + (c1.rough - c0.rough) * q);
     const open = smooth(-0.3, 0.45, u + (scroll.hero - 1) * 2.5);
     const dist = Math.hypot(k.pos[0] - k.look[0], k.pos[2] - k.look[2]);
     fog.near = 0.2 + open * Math.max(11, dist * 1.25); fog.far = 1.4 + open * Math.max(32, dist * 3.4);
-    /* финал: рамките потъват в тъмното, за да се чете формата пред тях */
+    /* финал: рамките потъват в тъмното, за да се чете текстът пред тях */
     const deep = smooth(START.portal + 0.35, START.portal + 1.05, u);
     fog.near += (2.9 - fog.near) * deep; fog.far += (6.4 - fog.far) * deep;
     if (stage.current) { stage.current.style.backgroundColor = `#${bg.getHexString()}`; stage.current.style.setProperty("--glow", dark.toFixed(3)); stage.current.style.setProperty("--room", smooth(START.portal + 0.15, START.portal + 0.95, u).toFixed(3)); if (u > START.stairs) stage.current.dataset.room = "1"; }

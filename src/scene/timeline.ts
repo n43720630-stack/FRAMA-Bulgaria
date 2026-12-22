@@ -5,10 +5,9 @@
 import { Quaternion, Vector3, Matrix4, MathUtils } from "three";
 import { bed, burst, COUNT, DEFAULT_BED, fence, portal, stairs, structure, table, type Profile, type TableShape, type V3 } from "./layouts";
 import { pick, SHAPES } from "./shape";
-import { cfg } from "./bed-config";
-import { BED, BUILD, own, SHAPE_AT, START } from "./timing";
+import { BED, BUILD, SHAPE_AT, START } from "./timing";
 
-type Layout = Profile[] | "table" | "bed";
+type Layout = Profile[] | "table";
 type Segment = { u0: number; u1: number; from: Layout; to: Layout; stagger: number; lift: number };
 const L = {
   burst: burst(), bed: bed(DEFAULT_BED), x: table("x"), u: table("u"), trapec: table("trapec"), payak: table("payak"),
@@ -16,12 +15,12 @@ const L = {
 };
 export const layouts = L;
 
-const { config: C, table: T, fence: F, structure: S, stairs: R, portal: P } = START;
+const { table: T, fence: F, structure: S, stairs: R, portal: P } = START;
 const seg = (at: number, [a, b]: readonly [number, number], from: Layout, to: Layout, stagger: number, lift: number): Segment => ({ u0: at + a, u1: at + b, from, to, stagger, lift });
 
 export const SEGMENTS: Segment[] = [
-  { u0: 0.12, u1: BED.assembled, from: L.burst, to: "bed", stagger: 0.55, lift: 0.3 },
-  seg(T, BUILD.table, "bed", "table", 0.45, 0.7),
+  { u0: 0.12, u1: BED.assembled, from: L.burst, to: L.bed, stagger: 0.55, lift: 0.3 },
+  seg(T, BUILD.table, L.bed, "table", 0.45, 0.7),
   seg(F, BUILD.fence, "table", L.fence, 0.72, 0.5),
   seg(S, BUILD.structure, L.fence, L.structure, 0.6, 0.8),
   seg(R, BUILD.stairs, L.structure, L.stairs, 0.65, 0.5),
@@ -71,23 +70,6 @@ function tablePose(i: number, u: number, out: Pose): Pose {
   return shaped(i, u, out, pick.shape, pick.t, from[i]);
 }
 
-/** Леглото: до снимката е показното, след нея е това, което посетителят избира в конфигуратора */
-let bedNow = L.bed, bedFrom: Pose[] = [], bedSeen = 0;
-function bedPose(i: number, u: number, out: Pose): Pose {
-  if (bedSeen !== cfg.v) {
-    if (cfg.fly) bedFrom = bedNow.map((q) => { const s = pose(q); return { ...s, pos: s.pos.clone(), quat: s.quat.clone() }; });
-    bedNow = bed(cfg.params); bedSeen = cfg.v;
-  }
-  /* между сцената и конфигуратора леглото плавно приема избраните размери */
-  const k = own(u), to = pose(bedNow[i]);
-  if (k < 1) return mix(pose(L.bed[i]), to, k, out);
-  if (cfg.t >= 1 || !bedFrom[i]) return mix(to, to, 0, out);
-  const t = ease(MathUtils.clamp(cfg.t * 1.3 - ((i * 7) % 10) * 0.03, 0, 1)), move = bedFrom[i].pos.distanceTo(to.pos);
-  mix(bedFrom[i], to, t, out);
-  out.pos.y += Math.sin(Math.PI * t) * Math.min(move * 0.45, 0.4);
-  return out;
-}
-
 /** Финалната рамка следва формата на екрана: широка на компютър, изправена на телефон */
 let aspectNow = 0;
 export function setAspect(aspect: number) {
@@ -101,9 +83,9 @@ export function setAspect(aspect: number) {
 export function profileAt(i: number, u: number, out: Pose): Pose {
   let k = 0; while (k < SEGMENTS.length - 1 && u >= SEGMENTS[k + 1].u0) k++;
   const g = SEGMENTS[k];
-  const at = (l: Layout, tmp: Pose) => (l === "table" ? tablePose(i, u, tmp) : l === "bed" ? bedPose(i, u, tmp) : pose(l[i]));
+  const at = (l: Layout, tmp: Pose) => (l === "table" ? tablePose(i, u, tmp) : pose(l[i]));
   const A = at(g.from, tmpA), B = at(g.to, tmpB);
-  const order = (g.to === "table" ? L.x : g.to === "bed" ? L.bed : g.to)[i].order;
+  const order = (g.to === "table" ? L.x : g.to)[i].order;
   const span = (1 - g.stagger) * (g.u1 - g.u0), start = g.u0 + order * g.stagger * (g.u1 - g.u0);
   const raw = MathUtils.clamp((u - start) / span, 0, 1), t = ease(raw), arc = Math.sin(Math.PI * t);
   mix(A, B, t, out);
@@ -134,9 +116,7 @@ export const CAMERA: CamKey[] = [
   { u: 2.52, pos: [-0.46, 0.7, 1.7], look: [-0.76, 0.385, 1.02], fov: 26, shift: [0.05, 0.02] },
   { u: 3.0, pos: [-2.75, 1.65, 3.75], look: [0, 0.36, 0], fov: 36, shift: [0.17, 0.04] },
   { u: 3.5, pos: [-2.95, 1.6, 3.55], look: [0, 0.36, 0], fov: 36, shift: [0.17, 0.04] },
-  { u: C, pos: [-2.6, 1.9, 4.2], look: [0, 0.32, 0], fov: 36, shift: [0.19, 0.03] },
-  { u: C + 0.5, pos: [2.7, 1.95, 4.35], look: [0, 0.32, 0], fov: 36, shift: [0.19, 0.03] },
-  { u: T, pos: [2.3, 1.8, 4.5], look: [0, 0.32, 0], fov: 36, shift: [0.19, 0.03] },
+  { u: T + 0.45, pos: [-2.95, 1.7, 4.1], look: [0, 0.38, 0], fov: 36, shift: [0.19, 0.05] },
   { u: T + 1, pos: [-2.3, 1.3, 3.2], look: [0, 0.4, 0], fov: 36, shift: [0.2, 0.06] },
   { u: T + 2.8, pos: [2.2, 1.2, 3.3], look: [0, 0.4, 0], fov: 36, shift: [0.2, 0.06] },
   { u: T + 3.5, pos: [2.5, 1.2, 3.1], look: [0, 0.4, 0], fov: 36, shift: [0.2, 0.06] },
@@ -164,9 +144,7 @@ export const CAMERA_PORTRAIT: CamKey[] = [
   { u: 2.52, pos: [-0.4, 0.84, 2.0], look: [-0.7, 0.36, 1.02], fov: 36, shift: [0, -0.07] },
   { u: 3.0, pos: [-5.1, 3.5, 7.3], look: [0, 0.3, 0], fov: 38, shift: [0, -0.1] },
   { u: 3.5, pos: [-5.3, 3.4, 7.1], look: [0, 0.3, 0], fov: 38, shift: [0, -0.1] },
-  { u: C, pos: [-4.9, 4.0, 8.0], look: [0, 0.3, 0], fov: 36, shift: [0, -0.19] },
-  { u: C + 0.5, pos: [4.6, 4.2, 8.4], look: [0, 0.3, 0], fov: 36, shift: [0, -0.23] },
-  { u: T, pos: [4.2, 4.0, 8.6], look: [0, 0.3, 0], fov: 36, shift: [0, -0.23] },
+  { u: T + 0.45, pos: [-5.3, 3.1, 7.5], look: [0, 0.36, 0], fov: 36, shift: [0.01, -0.06] },
   { u: T + 1, pos: [-4.7, 2.4, 6.2], look: [0, 0.4, 0], fov: 34, shift: [0.03, -0.02] },
   { u: T + 1.9, pos: [-0.2, 2.5, 7.4], look: [0, 0.4, 0], fov: 34, shift: [0, -0.02] },
   { u: T + 2.8, pos: [4.5, 2.2, 6.2], look: [0, 0.4, 0], fov: 34, shift: [-0.02, -0.02] },

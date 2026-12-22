@@ -10,7 +10,7 @@ export function SpinHint() {
     if (!isFullMotion()) return;
     let done = false;
     const near = (a: number, b: number) => scroll.u > a && scroll.u < b;
-    const off = onScroll(() => setOn(!done && scroll.stage && (near(1.45, 2.05) || near(START.config + 0.3, START.config + 0.95) || near(START.table + 1.2, START.table + 2.6) || near(START.structure + 1.9, START.structure + 2.4))));
+    const off = onScroll(() => setOn(!done && scroll.stage && (near(1.45, 2.05) || near(START.table + 1.2, START.table + 2.6) || near(START.structure + 1.9, START.structure + 2.4))));
     const spun = () => { done = true; setOn(false); };
     window.addEventListener("frama:spun", spun);
     return () => { off(); window.removeEventListener("frama:spun", spun); };

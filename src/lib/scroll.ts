@@ -44,10 +44,8 @@ export const smooth = (a: number, b: number, x: number) => {
 /** Появява се между a и b, изчезва между c и d */
 export const windowed = (x: number, a: number, b: number, c: number, d: number) => smooth(a, b, x) * (1 - smooth(c, d, x));
 
-/** Пълен режим = има WebGL и посетителят не е изключил анимациите. Задава се в <head>. */
+/** Пълен режим = има WebGL. Задава се в <head>. */
 export const isFullMotion = () => typeof document !== "undefined" && document.documentElement.dataset.motion === "full";
-/** Посетителят е спрял анимациите с бутона в края на страницата */
-export const isCalm = () => typeof document !== "undefined" && document.documentElement.dataset.calm !== undefined;
 export const isPortrait = () => window.innerWidth / window.innerHeight < 0.85;
 
 /**

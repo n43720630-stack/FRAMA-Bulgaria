@@ -9,7 +9,7 @@ const flat = (v = 128) => {
 };
 
 /** H3 от Higgsfield. R = шлифована стомана, G = валцован метал; heat = цветовете от нагряване. Правят се с scripts/textures.py */
-export const steelMaps = { uSteel: { value: flat() as THREE.Texture }, uSteelOn: { value: 0 }, /* 1 = суров профил с окалина, 0 = шлифован */ uRaw: { value: 1 }, /* боя: цвят, гланц и дял 0..1 */ uPaint: { value: new THREE.Vector3(1, 1, 1) }, uPaintK: { value: new THREE.Vector2(0, 0.6) }, /* цветовете около шева; 180 = без цвят */ uHeat: { value: flat(180) as THREE.Texture } };
+export const steelMaps = { uSteel: { value: flat() as THREE.Texture }, uSteelOn: { value: 0 }, /* 1 = суров профил с окалина, 0 = шлифован */ uRaw: { value: 1 }, /* цветовете около шева; 180 = без цвят */ uHeat: { value: flat(180) as THREE.Texture } };
 
 let started = false;
 export function loadSteel(done: () => void, light: boolean) {

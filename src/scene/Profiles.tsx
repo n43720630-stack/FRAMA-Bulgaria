@@ -27,7 +27,7 @@ function steelMaterial() {
   const m = new THREE.MeshStandardMaterial({ color: "#a9b0b6", metalness: 0.86, roughness: 0.4, envMapIntensity: 1 });
   m.onBeforeCompile = (s) => {
     s.uniforms.uJ = joints.uJ; s.uniforms.uJH = joints.uJH;
-    s.uniforms.uSteel = steelMaps.uSteel; s.uniforms.uSteelOn = steelMaps.uSteelOn; s.uniforms.uRaw = steelMaps.uRaw; s.uniforms.uHeat = steelMaps.uHeat; s.uniforms.uPaint = steelMaps.uPaint; s.uniforms.uPaintK = steelMaps.uPaintK;
+    s.uniforms.uSteel = steelMaps.uSteel; s.uniforms.uSteelOn = steelMaps.uSteelOn; s.uniforms.uRaw = steelMaps.uRaw; s.uniforms.uHeat = steelMaps.uHeat;
     s.vertexShader = s.vertexShader
       .replace("#include <common>", "#include <common>\nattribute float aHeat; varying vec3 vP; varying vec3 vS; varying float vHeat; varying vec3 vW; varying vec3 vN; varying vec2 vOff;")
       .replace(
@@ -47,7 +47,7 @@ function steelMaterial() {
         "#include <common>",
         `#include <common>
          varying vec3 vP; varying vec3 vS; varying float vHeat; varying vec3 vW; uniform vec3 uJ[2]; uniform float uJH[2];
-         varying vec3 vN; varying vec2 vOff; uniform sampler2D uSteel; uniform float uSteelOn; uniform float uRaw; uniform sampler2D uHeat; uniform vec3 uPaint; uniform vec2 uPaintK;
+         varying vec3 vN; varying vec2 vOff; uniform sampler2D uSteel; uniform float uSteelOn; uniform float uRaw; uniform sampler2D uHeat;
          float seg(vec3 p, vec3 a, vec3 b){ vec3 d = b - a; return distance(p, a + d * clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0)); }
          float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
          float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
@@ -76,8 +76,6 @@ function steelMaterial() {
          grain = mix(grain, mix(tx.r, 0.5, uRaw * 0.7), uSteelOn * 0.85);
          mottle = mix(mottle, tx.g, uSteelOn);
          diffuseColor.rgb *= 0.9 + 0.2 * grain + 0.08 * (mottle - 0.5);
-         /* прахова боя: равен цвят с едва видима зърнистост */
-         diffuseColor.rgb = mix(diffuseColor.rgb, uPaint * (0.97 + 0.06 * vn(vP.xz * 420.0 + vP.y * 310.0)), uPaintK.x);
          float raw = uRaw * uSteelOn;
          diffuseColor.rgb *= mix(vec3(1.0), vec3(0.60, 0.66, 0.73) * (0.80 + 0.40 * tx.g), raw);
          float wt = weldT();
@@ -87,8 +85,7 @@ function steelMaterial() {
          float hot = smoothstep(0.52, 0.74, wt);
          diffuseColor.rgb = mix(diffuseColor.rgb, heatRamp(wt), hot);`,
       )
-      .replace("#include <roughnessmap_fragment>", "float roughnessFactor = clamp(roughness + (grain - 0.5) * 0.34 + (mottle - 0.5) * mix(0.1, 0.5, raw) + raw * 0.1, 0.12, 1.0); roughnessFactor = mix(roughnessFactor, uPaintK.y, uPaintK.x);")
-      .replace("#include <metalnessmap_fragment>", "float metalnessFactor = metalness * (1.0 - uPaintK.x);")
+      .replace("#include <roughnessmap_fragment>", "float roughnessFactor = clamp(roughness + (grain - 0.5) * 0.34 + (mottle - 0.5) * mix(0.1, 0.5, raw) + raw * 0.1, 0.12, 1.0);")
       .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += heatRamp(wt) * smoothstep(0.54, 1.0, wt) * 2.0;");
   };
   return m;

@@ -26,17 +26,17 @@ export default async function ServicePage({ params }: Props) {
         <div>
           <h1>{p.h1}</h1>
           <p>{p.lead}</p>
-          <div className="mt-8 flex flex-wrap gap-3"><a href="#zapitvane" className="btn btn-tone">Поискайте оферта</a><a href={SITE.tel} className="btn btn-line">Обадете се</a></div>
+          <a href={SITE.tel} className="btn btn-tone call-desk mt-8">Обадете се</a>
         </div>
         <img {...still(p.image.src)} alt={p.image.alt} width={1560} height={990} fetchPriority="high" />
       </section>
       <section className="need">
-        <h2>Какво да ни изпратите</h2>
-        <ul>{p.send.map((s) => <li key={s}>{s}</li>)}</ul>
+        <h2>Какво да ни кажете</h2>
+        <ul>{p.tell.map((s) => <li key={s}>{s}</li>)}</ul>
         <div>{p.body.filter(ready).map((b) => <p key={b}>{b}</p>)}{p.scene && <a href={`${href("/")}#${p.scene}`}>Вижте го в 3D</a>}</div>
       </section>
       <Projects only={p.id} heading="Наши проекти" />
-      <Contact service={p.id} />
+      <Contact />
       <Schema page={p} />
     </Shell>
   );
