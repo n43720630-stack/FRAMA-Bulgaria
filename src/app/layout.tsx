@@ -16,8 +16,8 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0b0d0f" };
 
-/** Решава преди първото рисуване дали посетителят получава 3D сценария или статичния вариант. */
-const mode = `(function(){var d=document.documentElement,ok=!matchMedia('(prefers-reduced-motion: reduce)').matches;if(!ok){try{ok=localStorage.getItem('frama3d')==='on'}catch(e){}if(!ok)d.dataset.calm=''}if(ok){try{var c=document.createElement('canvas'),g=c.getContext('webgl2');ok=!!g;g&&g.getExtension('WEBGL_lose_context')&&g.getExtension('WEBGL_lose_context').loseContext()}catch(e){ok=false}}d.dataset.motion=ok?'full':'static';d.dataset.tone='dark'})()`;
+/** Решава преди първото рисуване: 3D сценарият тръгва винаги, освен ако посетителят го е спрял с бутона долу или браузърът няма WebGL. */
+const mode = `(function(){var d=document.documentElement,ok=true;try{ok=localStorage.getItem('frama3d')!=='off'}catch(e){}if(!ok)d.dataset.calm='';if(ok){try{var c=document.createElement('canvas'),g=c.getContext('webgl2');ok=!!g;g&&g.getExtension('WEBGL_lose_context')&&g.getExtension('WEBGL_lose_context').loseContext()}catch(e){ok=false}}d.dataset.motion=ok?'full':'static';d.dataset.tone='dark'})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

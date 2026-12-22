@@ -46,7 +46,7 @@ export const windowed = (x: number, a: number, b: number, c: number, d: number) 
 
 /** Пълен режим = има WebGL и посетителят не е изключил анимациите. Задава се в <head>. */
 export const isFullMotion = () => typeof document !== "undefined" && document.documentElement.dataset.motion === "full";
-/** Посетителят е изключил анимациите на устройството си и не е поискал 3D версията с бутона */
+/** Посетителят е спрял анимациите с бутона в края на страницата */
 export const isCalm = () => typeof document !== "undefined" && document.documentElement.dataset.calm !== undefined;
 export const isPortrait = () => window.innerWidth / window.innerHeight < 0.85;
 

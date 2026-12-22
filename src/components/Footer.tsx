@@ -2,6 +2,7 @@ import { PROJECTS } from "@/data/projects";
 import { SERVICE_PAGES } from "@/data/service-pages";
 import { SERVICES } from "@/data/services";
 import { href, SITE } from "@/lib/site";
+import { MotionSwitch } from "./MotionSwitch";
 
 export function Footer({ home }: { home?: boolean }) {
   return (
@@ -12,6 +13,7 @@ export function Footer({ home }: { home?: boolean }) {
         <a href={SITE.tel}>{SITE.phone}</a>
         {PROJECTS.length > 0 && <a href={href("/proekti")}>Проекти</a>}
         <a href={href("/poveritelnost")}>Поверителност</a>
+        <MotionSwitch />
         <a href={home ? "#nachalo" : href("/")}>Към началото</a>
       </div>
     </footer>

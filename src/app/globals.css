@@ -361,7 +361,7 @@ html[data-grabbing], html[data-grabbing] * { cursor: grabbing !important; user-s
 
 .foot { display: grid; gap: 14px; padding: 56px 0 calc(var(--bar) + 26px); font-size: 16px; color: var(--color-mist); }
 .foot nav, .foot div { display: flex; flex-wrap: wrap; gap: 2px 24px; }
-.foot a { display: inline-flex; align-items: center; min-height: 40px; } .foot a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.foot a, .foot button { display: inline-flex; align-items: center; min-height: 40px; cursor: pointer; } .foot a:hover, .foot button:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
 .foot div > span { display: inline-flex; align-items: center; }
 
 /* звук: видим само докато има горяща дъга */
