@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { PAUSE } from "@/data/scenes";
+import { isCalm } from "@/lib/scroll";
 import { asset } from "@/lib/site";
 import { LEN } from "@/scene/timing";
 
@@ -9,7 +10,7 @@ export function Pause() {
   const video = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const v = video.current;
-    if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    if (!v || isCalm() || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return v.pause();
       if (!v.src) v.src = asset(window.innerWidth / window.innerHeight < 0.85 ? "/media/h2/iskri-s.mp4" : "/media/h2/iskri.mp4");

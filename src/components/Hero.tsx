@@ -1,5 +1,7 @@
 import { asset, SITE } from "@/lib/site";
+import { CalmNote } from "./CalmNote";
 import { FrameSequence } from "./FrameSequence";
+import { HeroWeld } from "./HeroWeld";
 
 export function Hero() {
   return (
@@ -12,6 +14,7 @@ export function Hero() {
         </picture>
         <FrameSequence />
         <div className="hero-scrim" data-hero-scrim />
+        <HeroWeld />
       </div>
       <div className="hero-hold">
         <div className="hero-copy">
@@ -23,6 +26,8 @@ export function Hero() {
             <a href="#zapitvane" className="btn btn-white">Поискайте оферта</a>
             <a href={SITE.tel} className="btn btn-line">Обадете се</a>
           </div>
+          <CalmNote />
+          <a href="#legla" className="cue" aria-label="Превъртете към първото изделие"><span>Превъртете</span><i aria-hidden="true" /></a>
         </div>
       </div>
     </section>

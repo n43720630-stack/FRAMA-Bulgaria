@@ -1,6 +1,6 @@
 import { Fragment } from "react";
-import { BeforeAfter } from "@/components/BeforeAfter";
 import { CallBar } from "@/components/CallBar";
+import { BeforeAfter, DrawingSlider } from "@/components/Compare";
 import { Configurator } from "@/components/Configurator";
 import { Contact } from "@/components/Contact";
 import { Header } from "@/components/Header";
@@ -14,8 +14,8 @@ import { Schema } from "@/components/Schema";
 import { ScrollDriver } from "@/components/ScrollDriver";
 import { Seam } from "@/components/Seam";
 import { Sound } from "@/components/Sound";
+import { SpinHint } from "@/components/SpinHint";
 import { Stage } from "@/components/Stage";
-import { HAS_BEFORE_AFTER } from "@/data/projects";
 import { SCENES } from "@/data/scenes";
 import { LEN } from "@/scene/timing";
 
@@ -35,8 +35,9 @@ export default function Home() {
           </Fragment>
         ))}
         <div className="flow">
+          <DrawingSlider />
           <Projects />
-          {HAS_BEFORE_AFTER && <BeforeAfter />}
+          <BeforeAfter />
           <Process />
         </div>
         <div className="portal-space" data-key="portal" style={{ "--len": LEN.portal } as React.CSSProperties} />
@@ -45,6 +46,7 @@ export default function Home() {
       <CallBar />
       <Stage />
       <Sound />
+      <SpinHint />
       <ScrollDriver />
       <Schema />
     </MotionRoot>

@@ -3,11 +3,12 @@ import { useEffect, useRef, useState } from "react";
 import { PROJECTS } from "@/data/projects";
 import { SCENES } from "@/data/scenes";
 import { heatRgb } from "@/lib/heat";
-import { onScroll, scroll } from "@/lib/scroll";
+import { isCalm, onScroll, scroll } from "@/lib/scroll";
 
 const CHAPTERS = [
   { id: "nachalo", label: "Начало" },
   ...SCENES.flatMap(({ id, label }) => (id === "legla" ? [{ id, label }, { id: "konfigurator", label: "Конфигуратор" }] : [{ id, label }])),
+  { id: "chertezh", label: "От чертеж до изделие" },
   ...(PROJECTS.length ? [{ id: "proekti", label: "Проекти" }] : []),
   { id: "proces", label: "Как работим" },
   { id: "zapitvane", label: "Запитване" },
@@ -22,7 +23,7 @@ export function Seam() {
   useEffect(() => {
     const c = canvas.current, g = c?.getContext("2d");
     if (!c || !g) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = isCalm();
     let W = 0, H = 0, k = 1, energy = 0.3, last = 0, raf = 0, prev = -1, points: number[] = [];
 
     const measure = () => {

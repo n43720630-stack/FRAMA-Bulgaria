@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { onScroll } from "@/lib/scroll";
+import { isCalm, onScroll } from "@/lib/scroll";
 
 const STEPS = [
   { title: "Размери и идея", text: "Изпращате размери, снимка или скица. Каквото липсва, го уточняваме по телефона." },
@@ -15,7 +15,7 @@ export function Process() {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { el.style.setProperty("--p", "1"); el.dataset.done = "4"; return; }
+    if (isCalm()) { el.style.setProperty("--p", "1"); el.dataset.done = "4"; return; }
     let was = -1;
     const render = () => {
       const r = el.getBoundingClientRect(), H = window.innerHeight;

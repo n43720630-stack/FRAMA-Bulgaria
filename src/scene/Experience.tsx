@@ -7,7 +7,7 @@ import { Profiles, type ProfilesHandle } from "./Profiles";
 import { WeldBead, type WeldHandle } from "./WeldBead";
 import { Boards, type BoardsHandle } from "./Boards";
 import { CAMERA, CAMERA_PORTRAIT, cameraAt, setAspect } from "./timeline";
-import { BED, BUILD, darkAt, paintAt, photoAt, START } from "./timing";
+import { BED, BUILD, darkAt, paintAt, photoAt, spinLimit, START } from "./timing";
 import { loadSteel, steelMaps } from "./textures";
 import { DIM_COUNT, drawDimensions } from "./dimensions";
 import { cfg, COLORS } from "./bed-config";
@@ -42,6 +42,31 @@ function Director({ stage, svg, light }: { stage: React.RefObject<HTMLDivElement
     return () => window.removeEventListener("pointermove", move);
   }, [invalidate, light]);
 
+  /* въртене: хоризонтално плъзгане по сцената; при скрол моделът се връща към сценария */
+  const spin = useRef({ yaw: 0, pitch: 0, ty: 0, tp: 0, held: false });
+  useEffect(() => {
+    const root = document.documentElement, s = spin.current;
+    let from: { x: number; y: number; ty: number; tp: number; id: number } | null = null;
+    const down = (e: PointerEvent) => {
+      if (e.button || !scroll.stage || spinLimit(scroll.u) < 0.2 || (e.target as Element).closest("a,button,input,label,select,textarea,.config-panel,.top,.seam,.pause,.flow,.contact")) return;
+      from = { x: e.clientX, y: e.clientY, ty: s.ty, tp: s.tp, id: e.pointerId }; s.held = true; root.toggleAttribute("data-grabbing", true);
+    };
+    const move = (e: PointerEvent) => {
+      if (!from || e.pointerId !== from.id) return;
+      const max = spinLimit(scroll.u);
+      s.ty = THREE.MathUtils.clamp(from.ty - (e.clientX - from.x) * 0.0085, -max, max);
+      if (e.pointerType === "mouse") s.tp = THREE.MathUtils.clamp(from.tp + (e.clientY - from.y) * 0.003, -0.12, 0.45);
+      if (Math.abs(e.clientX - from.x) > 24) window.dispatchEvent(new Event("frama:spun"));
+      invalidate();
+    };
+    const up = () => { from = null; s.held = false; root.removeAttribute("data-grabbing"); };
+    const grab = () => root.toggleAttribute("data-grab", scroll.stage && spinLimit(scroll.u) > 0.3);
+    const off = onScroll(grab);
+    window.addEventListener("pointerdown", down); window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+    return () => { off(); up(); root.removeAttribute("data-grab"); window.removeEventListener("pointerdown", down); window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); };
+  }, [invalidate]);
+  const lastU = useRef(0);
+
   useFrame((_, dt) => {
     const u = scroll.u, cam = camera as THREE.PerspectiveCamera, aspect = size.width / size.height, portrait = aspect < 0.85;
     setAspect(aspect);
@@ -53,7 +78,15 @@ function Director({ stage, svg, light }: { stage: React.RefObject<HTMLDivElement
     if (Math.abs(p.tx - p.x) + Math.abs(p.ty - p.y) > 0.002) invalidate();
     const reach = Math.hypot(k.pos[0] - k.look[0], k.pos[2] - k.look[2]) * 0.05;
 
-    cam.position.set(k.pos[0] + p.x * reach, k.pos[1] - p.y * reach * 0.6, k.pos[2]);
+    const s0 = spin.current, max = spinLimit(u), moved = Math.abs(u - lastU.current); lastU.current = u;
+    if (!s0.held && moved > 0) { const back = Math.exp(-moved * 5); s0.ty *= back; s0.tp *= back; }
+    s0.ty = THREE.MathUtils.clamp(s0.ty, -max, max);
+    const e = 1 - Math.exp(-dt * 11); s0.yaw += (s0.ty - s0.yaw) * e; s0.pitch += (s0.tp - s0.pitch) * e;
+    if (Math.abs(s0.ty - s0.yaw) + Math.abs(s0.tp - s0.pitch) > 0.0015) invalidate(); else { s0.yaw = s0.ty; s0.pitch = s0.tp; }
+    /* камерата обикаля около изделието */
+    const ox = k.pos[0] - k.look[0], oy = k.pos[1] - k.look[1], oz = k.pos[2] - k.look[2], cs = Math.cos(s0.yaw), sn = Math.sin(s0.yaw), far0 = Math.hypot(ox, oz), el = THREE.MathUtils.clamp(Math.atan2(oy, far0) + s0.pitch, 0.04, 1.1), R0 = Math.hypot(ox, oy, oz), flat = R0 * Math.cos(el) / far0;
+    const [px, py, pz] = s0.yaw || s0.pitch ? [k.look[0] + (ox * cs + oz * sn) * flat, k.look[1] + R0 * Math.sin(el), k.look[2] + (oz * cs - ox * sn) * flat] : k.pos;
+    cam.position.set(px + p.x * reach, py - p.y * reach * 0.6, pz);
     /* при по-тесен прозорец ъгълът се отваря, за да не се реже изделието */
     const fit = portrait ? 1 : Math.max(1, 1.55 / aspect);
     cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(k.fov / 2)) * fit));

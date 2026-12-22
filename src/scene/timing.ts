@@ -38,6 +38,12 @@ export function darkAt(u: number) {
   return smooth(T - 0.02, T + 0.4, u) * (1 - smooth(F - 0.02, F + 0.4, u)) + smooth(R - 0.02, R + 0.4, u);
 }
 
+/** Колко може да се завърти моделът с мишка или пръст, в радиани */
+export function spinLimit(u: number) {
+  const { config: C, table: T, fence: F, structure: S, stairs: R } = START, zone = (a: number, b: number, max: number) => max * smooth(a, a + 0.15, u) * (1 - smooth(b - 0.15, b, u));
+  return zone(1.25, 2.2, 1.5) + zone(2.2, 2.8, 0.35) + zone(2.8, C, 1.5) + zone(C, T + 0.05, 1.5) + zone(T + 0.95, F, 1.5) + zone(F + 1.5, F + 3.6, 1.1) + zone(S + 1.6, R, 1.3) + zone(R + 0.7, R + 1.35, 0.5);
+}
+
 /** Дял на снимката върху екрана: 0 няма, 1 стои */
 export function photoAt(u: number) {
   for (const { key: k, photo } of SCENES) {
