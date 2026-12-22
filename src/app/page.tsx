@@ -13,7 +13,6 @@ import { Scene } from "@/components/Scene";
 import { Schema } from "@/components/Schema";
 import { ScrollDriver } from "@/components/ScrollDriver";
 import { Seam } from "@/components/Seam";
-import { Sound } from "@/components/Sound";
 import { SpinHint } from "@/components/SpinHint";
 import { Stage } from "@/components/Stage";
 import { SCENES } from "@/data/scenes";
@@ -45,7 +44,6 @@ export default function Home() {
       </main>
       <CallBar />
       <Stage />
-      <Sound />
       <SpinHint />
       <ScrollDriver />
       <Schema />

@@ -1,7 +1,7 @@
 import { asset, SITE } from "@/lib/site";
 import { CalmNote } from "./CalmNote";
 import { FrameSequence } from "./FrameSequence";
-import { HeroWeld } from "./HeroWeld";
+import { HeroSparks } from "./HeroSparks";
 
 export function Hero() {
   return (
@@ -14,7 +14,7 @@ export function Hero() {
         </picture>
         <FrameSequence />
         <div className="hero-scrim" data-hero-scrim />
-        <HeroWeld />
+        <HeroSparks />
       </div>
       <div className="hero-hold">
         <div className="hero-copy">

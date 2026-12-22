@@ -109,14 +109,8 @@ html.lenis, html.lenis body { height: auto; }
 [data-motion="full"] .hero-copy { position: sticky; top: 0; height: 100svh; }
 @media (max-width: 819px) and (min-height: 501px), (max-width: 559px) { [data-motion="full"] .hero { height: 215svh; } [data-motion="full"] .hero-hold { height: 115svh; } }
 
-/* ---------- заваряване с мишка или пръст ---------- */
-.hero { touch-action: pan-y; }
-.hero-media .hero-weld { pointer-events: none; }
-.hero-hold, .hero-copy { cursor: crosshair; }
-.welding { user-select: none; -webkit-user-select: none; }
-.weld-hint { position: absolute; left: 62%; top: 46%; max-width: 15ch; padding-left: 16px; font-size: 19px; font-weight: 600; line-height: 1.25; color: #fff; border-left: 3px solid #e0a94a; text-shadow: 0 1px 12px #000; transition: opacity 0.6s; animation: hint 2.6s ease-in-out infinite; }
-.weld-hint[data-used] { opacity: 0; }
-@keyframes hint { 50% { border-color: #fff6dc; transform: translateX(7px); } }
+/* ---------- знак, че страницата продължава ---------- */
+.hero-media .hero-sparks { pointer-events: none; }
 .cue { position: absolute; left: 50%; bottom: 26px; display: grid; justify-items: center; gap: 8px; font-size: 16px; font-weight: 600; }
 .cue i { position: relative; width: 11px; height: 44px; overflow: hidden; background: radial-gradient(ellipse 5px 4px at 50% 50%, rgb(255 255 255 / 0.34) 90%, transparent) 0 0/11px 6px; }
 .cue i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent, #7a4a86 34%, #e0a94a 70%, #fffdf4 88%, transparent 90%); -webkit-mask: radial-gradient(ellipse 5px 4px at 50% 50%, #000 90%, transparent) 0 0/11px 6px; mask: radial-gradient(ellipse 5px 4px at 50% 50%, #000 90%, transparent) 0 0/11px 6px; animation: drip 1.9s cubic-bezier(0.5, 0, 0.3, 1) infinite; }
@@ -124,13 +118,11 @@ html.lenis, html.lenis body { height: auto; }
 .calm { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; max-width: 620px; margin-top: 26px; padding: 14px 16px; background: rgb(11 13 15 / 0.82); border-left: 4px solid #e0a94a; }
 .calm p { flex: 1 1 240px; font-size: 17px; line-height: 1.35; }
 @media (max-width: 819px) and (min-height: 501px), (max-width: 559px) {
-  .weld-hint { left: auto; right: var(--gutter); top: 39%; max-width: 13ch; font-size: 17px; }
-  [data-motion="static"] .weld-hint { display: none; }
   [data-motion="static"] .hero-scrim { background: linear-gradient(0deg, rgb(7 8 10 / 0.95) 0%, rgb(7 8 10 / 0.88) 58%, transparent 80%); }
   .calm { margin-top: 18px; padding: 10px 14px; }
-  .cue { left: auto; right: var(--gutter); bottom: calc(var(--bar) + 78px); } .cue span { display: none; } .cue { width: 44px; }
+  .cue { left: auto; right: var(--gutter); bottom: calc(var(--bar) + 34px); } .cue span { display: none; } .cue { width: 44px; }
 }
-@media (max-height: 500px) and (min-aspect-ratio: 1/1) { .cue { display: none; } .weld-hint { top: 60%; font-size: 16px; } }
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) { .cue { display: none; } }
 
 /* ---------- въртене на модела ---------- */
 [data-motion="full"] .scene, [data-motion="full"] .config, .stage-canvas, .stage-canvas * { touch-action: pan-y; }
@@ -363,13 +355,6 @@ html[data-grabbing], html[data-grabbing] * { cursor: grabbing !important; user-s
 .foot nav, .foot div { display: flex; flex-wrap: wrap; gap: 2px 24px; }
 .foot a, .foot button { display: inline-flex; align-items: center; min-height: 40px; cursor: pointer; } .foot a:hover, .foot button:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
 .foot div > span { display: inline-flex; align-items: center; }
-
-/* звук: видим само докато има горяща дъга */
-.sound { position: fixed; z-index: 25; right: var(--gutter); bottom: calc(var(--bar) + 22px); display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 14px; font-size: 16px; font-weight: 600; color: #fff; background: rgb(11 13 15 / 0.7); opacity: 0; visibility: hidden; transition: 0.3s; }
-.sound svg { display: none; width: 24px; height: 24px; }
-@media (max-width: 819px) { .pin [data-beat] p { max-width: min(30ch, 100% - 60px); } .sound { padding: 0; } .sound svg { display: block; } .sound span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-[data-motion="full"] .sound[data-near] { opacity: 1; visibility: visible; }
-[data-tone="light"] .sound { color: var(--color-ink); background: rgb(230 233 235 / 0.9); }
 
 /* ---------- вътрешни страници ---------- */
 .page { background: #fff; }
